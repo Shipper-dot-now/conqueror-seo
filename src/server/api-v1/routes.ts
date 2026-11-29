@@ -69,8 +69,7 @@ function route<Shape extends ZodRawShape>(
   // Strict, so a misspelled field is a 400 instead of silently ignored. The
   // MCP SDK validates input before calling a handler; here we do it ourselves.
   const inputSchema = z.object(tool.config.inputSchema).strict();
-  // Same wrapper as /mcp: PostHog tool analytics (source "api_key"), output
-  // schema checks, error capture and the external-call activation milestone.
+  // Same wrapper as /mcp: output schema checks and error capture.
   const handler = instrumentMcpToolHandler(
     tool.name,
     tool.config.outputSchema,

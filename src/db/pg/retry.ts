@@ -9,13 +9,11 @@ type PendingUnsafe = ReturnType<Sql["unsafe"]>;
  *
  * Two managed-Postgres failure modes land here, and they are not the same shape:
  *
- * - **Neon (what prod runs) suspends idle compute.** The first query after a
- *   quiet period pays a cold start, surfacing as CONNECT_TIMEOUT or 57P03
- *   (cannot_connect_now, "server starting up"). Both are pre-execution codes, so
- *   they retry even for writes. Prod additionally disables scale-to-zero — a
- *   manual per-branch console setting, not code, because the Neon project is
- *   created by hand (see docs/PREVIEW_DEPLOYMENTS.md); staging leaves it on, so
- *   staging is where this path actually gets exercised.
+ * - **Serverless Postgres (for example Neon) suspends idle compute.** The first
+ *   query after a quiet period pays a cold start, surfacing as CONNECT_TIMEOUT
+ *   or 57P03 (cannot_connect_now, "server starting up"). Both are pre-execution
+ *   codes, so they retry even for writes. Turning off scale-to-zero in the
+ *   provider's console avoids most of these.
  * - **HA cutovers** (cluster resizes, image upgrades, unplanned failovers)
  *   terminate every connection when the primary moves, typically completing in
  *   under ~5 seconds.

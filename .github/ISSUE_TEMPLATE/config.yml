@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Shipper-dot-now/conqueror-seo/security/advisories/new
+    about: Report security problems privately here, never in a public issue.
+  - name: Self-hosting docs
+    url: https://github.com/Shipper-dot-now/conqueror-seo#self-hosting
+    about: Docker, Cloudflare Workers, Postgres and Google setup guides.
+  - name: Hosted Conqueror support
+    url: https://conquerorapp.com
+    about: Questions about the hosted app, billing or Autopilot go to the hosted support team, not this tracker.

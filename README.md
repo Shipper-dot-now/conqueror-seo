@@ -16,6 +16,25 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0" /></a>
+  <a href="https://github.com/Shipper-dot-now/conqueror-seo/actions/workflows/ci.yml"><img src="https://github.com/Shipper-dot-now/conqueror-seo/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="#connect-your-ai-agent-mcp"><img src="https://img.shields.io/badge/MCP-29%20tools-black" alt="MCP: 29 tools" /></a>
+  <a href="#quick-start-docker"><img src="https://img.shields.io/badge/self--host-Docker-2496ED" alt="Self-host with Docker" /></a>
+</p>
+
+<br />
+
+<p align="center">
+  <img src="docs/images/developers.png" alt="Conqueror Developers page: connect ChatGPT, Claude, Cursor, Codex and other agents over MCP" width="900" />
+</p>
+
+<br />
+
+<p align="center">
+  Self-host it for free with your own keys, or use <a href="https://conquerorapp.com">hosted Conqueror</a> for Autopilot and zero setup.
+</p>
+
 ---
 
 Conqueror gives you keyword research, competitor and backlink data, rank tracking, site audits and AI search visibility in one app. Every feature is also exposed as an MCP tool and a REST endpoint, so Claude, Codex, Cursor or your own scripts can run the research for you.
@@ -24,18 +43,18 @@ You bring your own keys: a [DataForSEO](https://dataforseo.com/) account for SEO
 
 ## What's inside
 
-| Area               | What you get                                                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------------- |
-| Keyword research   | Ideas from seed keywords, volume, difficulty, CPC, intent, SERP analysis, saved keyword lists  |
-| Domains            | Domain overview, ranked keywords, top pages, SERP competitors, keyword suggestions             |
-| Backlinks          | Backlink profile, referring domains, anchors, new and lost links                               |
-| Rank tracking      | Scheduled rank checks per domain, location, language and device                                |
-| Site audit         | Crawl up to 10,000 pages, technical SEO issues, Lighthouse scores                              |
-| AI search          | Brand mentions and cited sources in AI answers, prompt explorer, citation gaps                 |
-| Local SEO          | Local business search, local SERPs, Google Business questions                                  |
-| Google data        | Search Console performance, URL inspection, Google Analytics 4 reports (your own OAuth client) |
-| Agents and scripts | MCP server at `/mcp`, REST API at `/api/v1`, API keys, a [CLI](cli/README.md)                  |
-| Teams              | Projects and workspaces; Cloudflare Access or built-in accounts                                |
+| Area               | What you get                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| Keyword research   | Ideas from seed keywords, volume, difficulty, CPC, intent, SERP analysis, saved keyword lists |
+| Domains            | Domain overview, ranked keywords, top pages, SERP competitors, keyword suggestions            |
+| Backlinks          | Backlink profile, referring domains, anchors, new and lost links                              |
+| Rank tracking      | Scheduled rank checks per domain, location, language and device                               |
+| Site audit         | Crawl up to 10,000 pages, technical SEO issues, Lighthouse scores                             |
+| AI search          | Brand mentions and cited sources in AI answers, prompt explorer, citation gaps                |
+| Local SEO          | Local business search, local SERPs, Google Business questions (through MCP and the API)       |
+| Google data        | Search Console performance, URL inspection, GA4 reports through MCP (your own OAuth client)   |
+| Agents and scripts | MCP server at `/mcp`, REST API at `/api/v1`, API keys, a [CLI](cli/README.md)                 |
+| Teams              | Projects and workspaces; Cloudflare Access or built-in accounts                               |
 
 ## Quick start (Docker)
 
@@ -109,13 +128,27 @@ Configuration lives in [`.env.example`](.env.example).
 
 [Conqueror](https://conquerorapp.com) is the hosted version. The hosted version adds Autopilot, managed keys and integrations, so there is nothing to set up and no separate DataForSEO account to fund.
 
+|                                                            | Open source (this repo)    | [Hosted](https://conquerorapp.com) |
+| ---------------------------------------------------------- | -------------------------- | ---------------------------------- |
+| Keyword, domain and backlink research                      | Yes                        | Yes                                |
+| Rank tracking, site audits, AI search, local SEO           | Yes                        | Yes                                |
+| Search Console and Analytics                               | Yes, your own OAuth client | Yes, no OAuth setup                |
+| MCP server, REST API, API keys, CLI                        | Yes                        | Yes                                |
+| SEO data                                                   | Your DataForSEO account    | Included in your plan              |
+| Setup, updates and backups                                 | You run it                 | Managed                            |
+| Autopilot: scheduled articles and publishing               | No                         | Yes                                |
+| In-app AI agent                                            | No, use your own over MCP  | Yes                                |
+| Publishing to WordPress, Shopify, Ghost, Framer and GitHub | No                         | Yes                                |
+
 ## Tech stack
 
 TanStack Start (React) on Cloudflare Workers, D1 or Postgres through Drizzle, Better Auth, Cloudflare Workflows for audits and rank checks, and the Model Context Protocol SDK.
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the checks to run.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the checks to run, and the [code of conduct](CODE_OF_CONDUCT.md).
+
+Found a security problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Credits: built on OpenSEO
 

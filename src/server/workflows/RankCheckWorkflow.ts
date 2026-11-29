@@ -142,7 +142,6 @@ async function finalizeRankCheckRun(input: {
   });
 
   // One-line summary per run so fallback rates are visible in Workers Logs.
-  // Keys match the PostHog event properties for log/event correlation.
   const queueSummary = input.queueStats
     ? ` queue_tasks=${input.queueStats.queueTasks} queue_collected=${input.queueStats.queueCollected} fallback_tasks=${input.queueStats.fallbackTasks} fallback_checked=${input.queueStats.fallbackChecked}`
     : "";

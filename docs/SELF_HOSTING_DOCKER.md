@@ -39,7 +39,13 @@ You can also persist it in `.env`.
 
 ## Telemetry
 
-None. The open-source build sends no usage data anywhere. The only outbound calls are the ones you configure: DataForSEO, Google (if you connect Search Console or Analytics), and the sites you audit.
+None. The open-source build sends no usage data anywhere. Outbound requests are limited to:
+
+- DataForSEO, with the key you configure.
+- Google Search Console and Analytics, only if you connect them.
+- The sites you audit.
+- Ahrefs' free, keyless Domain Rating lookup, when you open the Backlinks table. Results are cached for a day.
+- Google Fonts, loaded by your browser for the app's typefaces.
 
 ## Use a published image
 
