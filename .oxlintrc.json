@@ -1,0 +1,95 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "plugins": ["typescript", "import", "react", "unicorn", "oxc"],
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    ".output",
+    "web",
+    "src/routeTree.gen.ts",
+    "worker-configuration.d.ts",
+    "scripts",
+    // Standalone build script for the WordPress plugin, same category as
+    // scripts/ — plain Node JS with no tsconfig, so the type-aware rules only
+    // report the untyped-by-design fs calls.
+    "wp-plugin",
+    // The Conqueror CLI (cli/), same category: a dependency-free Node package
+    // published on its own, outside the tsc program. Guarded by its own
+    // node:test suite (cli/test).
+    "cli",
+    // The revenue tracker, same category again: a classic browser script served
+    // verbatim to customer sites, deliberately untyped and dependency-free. It
+    // is not in the tsc program, so every DOM value reads as `any` here. Its
+    // real guard is tracker.test.ts, which executes the file and round-trips
+    // its output through the server's decoder.
+    "src/server/features/revenue/tracker/tracker.js"
+  ],
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-uses-react": "off",
+    "unicorn/no-array-sort": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/no-unnecessary-type-assertion": [
+      "error",
+      { "checkLiteralConstAssertions": false }
+    ],
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-argument": "error",
+    "eslint/no-constant-binary-expression": "error",
+    "eslint/no-self-assign": "error",
+    "eslint/no-unreachable-loop": "error",
+    "eslint/no-unsafe-optional-chaining": "error",
+    "eslint/complexity": ["error", { "max": 40 }],
+    "eslint/max-lines": [
+      "error",
+      { "max": 400, "skipBlankLines": true, "skipComments": true }
+    ],
+    "eslint/max-lines-per-function": [
+      "error",
+      { "max": 320, "skipBlankLines": true, "skipComments": true }
+    ],
+    "eslint/max-depth": ["error", 4],
+    "eslint/max-params": ["error", 5],
+    "import/no-cycle": "error",
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@/db/d1", "@/db/d1/*", "@/db/pg", "@/db/pg/*"],
+            "message": "Import the provider-aware `db` from \"@/db\", tables from \"@/db/schema\", and batched writes via \"@/db/runBatch\". Dialect-specific clients/schemas may only be imported by the seam files in src/db and src/lib/auth.ts, otherwise the code silently bypasses DATABASE_PROVIDER."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/db/**", "src/lib/auth.ts"],
+      "rules": {
+        "eslint/no-restricted-imports": "off"
+      }
+    },
+    {
+      // The tracker test executes the real tracker source in a hand-rolled fake
+      // browser — running the actual shipped file is the entire point, since
+      // nothing else type-checks it. That needs the Function constructor and a
+      // narrowing index into the fake global scope.
+      "files": ["src/server/features/revenue/tracker/tracker.test.ts"],
+      "rules": {
+        "typescript/no-implied-eval": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    }
+  ]
+}

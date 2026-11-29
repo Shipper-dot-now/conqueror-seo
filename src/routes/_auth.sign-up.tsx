@@ -1,0 +1,287 @@
+import { useForm } from "@tanstack/react-form";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import {
+  AuthPageCard,
+  AuthMethodChooser,
+  authRedirectSearchSchema,
+  useAuthPageState,
+} from "@/client/features/auth/AuthPage";
+import {
+  TURNSTILE_SITE_KEY,
+  TurnstileWidget,
+  useTurnstileCaptcha,
+} from "@/client/features/auth/TurnstileWidget";
+import { getFieldError, getFormError } from "@/client/lib/forms";
+import { getSignInSearch } from "@/lib/auth-redirect";
+import {
+  HOSTED_PASSWORD_MAX_LENGTH,
+  HOSTED_PASSWORD_MIN_LENGTH,
+} from "@/lib/auth-options";
+import {
+  submitEmailSignUp,
+  useGoogleSignUp,
+} from "@/client/features/auth/signUpActions";
+import { z } from "zod";
+
+const signUpSchema = z
+  .object({
+    name: z.string().trim(),
+    email: z.string().trim().email("Enter a valid email address."),
+    password: z
+      .string()
+      .min(
+        HOSTED_PASSWORD_MIN_LENGTH,
+        `Password must be at least ${HOSTED_PASSWORD_MIN_LENGTH} characters.`,
+      )
+      .max(
+        HOSTED_PASSWORD_MAX_LENGTH,
+        `Password must be at most ${HOSTED_PASSWORD_MAX_LENGTH} characters.`,
+      ),
+    confirmPassword: z.string(),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
+
+export const Route = createFileRoute("/_auth/sign-up")({
+  validateSearch: authRedirectSearchSchema,
+  component: SignUpPage,
+});
+
+function SignUpPage() {
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+  const { redirectTo, isHostedMode } = useAuthPageState(search.redirect);
+  const postSignupRedirect = redirectTo;
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const google = useGoogleSignUp({ redirectTo, postSignupRedirect });
+
+  // Turnstile is active only in hosted mode with a configured site key.
+  const isTurnstileEnabled = isHostedMode && Boolean(TURNSTILE_SITE_KEY);
+  const captcha = useTurnstileCaptcha();
+
+  const form = useForm({
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+    validators: {
+      onSubmit: signUpSchema,
+    },
+    onSubmit: async ({ formApi, value }) => {
+      const message = await submitEmailSignUp({
+        email: value.email.trim(),
+        password: value.password,
+        name: value.name,
+        postSignupRedirect,
+        isTurnstileEnabled,
+        captcha,
+        navigate,
+      });
+      if (message) {
+        formApi.setErrorMap({ onSubmit: { form: message, fields: {} } });
+      }
+    },
+  });
+
+  return (
+    <AuthPageCard
+      title="Create your account"
+      footer={
+        isHostedMode ? (
+          showEmailForm ? (
+            <button
+              type="button"
+              className="text-sm text-base-content underline underline-offset-2 hover:text-base-content/80 transition-colors"
+              onClick={() => {
+                setShowEmailForm(false);
+                google.clearError();
+              }}
+            >
+              Back to signup
+            </button>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-sm text-base-content/50">
+                Already have an account?{" "}
+                <Link
+                  to="/sign-in"
+                  search={getSignInSearch(redirectTo)}
+                  className="text-base-content underline underline-offset-2 hover:text-base-content/80 transition-colors"
+                >
+                  Sign in
+                </Link>
+              </p>
+            </div>
+          )
+        ) : null
+      }
+    >
+      {!showEmailForm ? (
+        <>
+          <AuthMethodChooser
+            googleLabel="Continue with Google"
+            disabled={!isHostedMode}
+            isBusy={google.isStarting}
+            onContinueWithGoogle={() => {
+              void google.start();
+            }}
+            onContinueWithEmail={() => {
+              setShowEmailForm(true);
+              google.clearError();
+            }}
+          />
+          {google.error ? (
+            <p className="text-sm text-error">{google.error}</p>
+          ) : null}
+        </>
+      ) : (
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+        >
+          <form.Field name="name">
+            {(field) => {
+              const error = getFieldError(field.state.meta.errors);
+
+              return (
+                <div>
+                  <input
+                    type="text"
+                    className="input input-bordered w-full"
+                    placeholder="Name (optional)..."
+                    value={field.state.value}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    autoComplete="name"
+                    disabled={!isHostedMode}
+                  />
+                  {error ? (
+                    <p className="mt-1 text-sm text-error">{error}</p>
+                  ) : null}
+                </div>
+              );
+            }}
+          </form.Field>
+
+          <form.Field name="email">
+            {(field) => {
+              const error = getFieldError(field.state.meta.errors);
+
+              return (
+                <div>
+                  <input
+                    type="email"
+                    className="input input-bordered w-full"
+                    placeholder="Email address..."
+                    value={field.state.value}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    autoComplete="email"
+                    disabled={!isHostedMode}
+                    required
+                  />
+                  {error ? (
+                    <p className="mt-1 text-sm text-error">{error}</p>
+                  ) : null}
+                </div>
+              );
+            }}
+          </form.Field>
+
+          <form.Field name="password">
+            {(field) => {
+              const error = getFieldError(field.state.meta.errors);
+
+              return (
+                <div>
+                  <input
+                    type="password"
+                    className="input input-bordered w-full"
+                    placeholder="Password..."
+                    value={field.state.value}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    autoComplete="new-password"
+                    disabled={!isHostedMode}
+                    required
+                    minLength={HOSTED_PASSWORD_MIN_LENGTH}
+                    maxLength={HOSTED_PASSWORD_MAX_LENGTH}
+                  />
+                  {error ? (
+                    <p className="mt-1 text-sm text-error">{error}</p>
+                  ) : null}
+                </div>
+              );
+            }}
+          </form.Field>
+
+          <form.Field name="confirmPassword">
+            {(field) => {
+              const error = getFieldError(field.state.meta.errors);
+
+              return (
+                <div>
+                  <input
+                    type="password"
+                    className="input input-bordered w-full"
+                    placeholder="Confirm password..."
+                    value={field.state.value}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    autoComplete="new-password"
+                    disabled={!isHostedMode}
+                    required
+                    minLength={HOSTED_PASSWORD_MIN_LENGTH}
+                    maxLength={HOSTED_PASSWORD_MAX_LENGTH}
+                  />
+                  {error ? (
+                    <p className="mt-1 text-sm text-error">{error}</p>
+                  ) : null}
+                </div>
+              );
+            }}
+          </form.Field>
+
+          {isTurnstileEnabled ? (
+            <TurnstileWidget
+              onToken={captcha.onToken}
+              resetNonce={captcha.resetNonce}
+            />
+          ) : null}
+
+          <form.Subscribe
+            selector={(state) => ({
+              submitError: state.errorMap.onSubmit,
+              isSubmitting: state.isSubmitting,
+            })}
+          >
+            {({ submitError, isSubmitting }) => {
+              const errorMessage = getFormError(submitError);
+              return (
+                <>
+                  {errorMessage ? (
+                    <p className="text-sm text-error">{errorMessage}</p>
+                  ) : null}
+                  <button
+                    className="btn btn-soft btn-auth w-full"
+                    disabled={
+                      !isHostedMode ||
+                      isSubmitting ||
+                      (isTurnstileEnabled && !captcha.hasToken)
+                    }
+                  >
+                    {isSubmitting ? "Creating account..." : "Create account"}
+                  </button>
+                </>
+              );
+            }}
+          </form.Subscribe>
+        </form>
+      )}
+    </AuthPageCard>
+  );
+}

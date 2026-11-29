@@ -1,0 +1,41 @@
+{
+  "entry": [
+    // Detect Tanstack Start Routes
+    "cli-auth.ts",
+    "src/start.ts",
+    "src/router.tsx",
+    "src/routes/**/*.ts",
+    "src/routes/**/*.tsx",
+    // Drizzle config (plugin disabled due to cloudflare:workers import issues)
+    "drizzle.config.ts",
+    "drizzle-pg.config.ts",
+    // DB schema — exports consumed via `import * as schema` / drizzle()
+    "src/db/index.ts",
+    "src/db/schema.ts",
+    "src/db/app.schema.ts",
+    "src/db/better-auth-schema.ts",
+    "src/db/pg/schema.ts",
+    // Standalone CLI/dev scripts, invoked via package.json scripts
+    "scripts/**",
+    // The Conqueror CLI — its own npm package (cli/package.json), run via
+    // its bin and tested with node:test
+    "cli/bin/conqueror.mjs",
+    "cli/test/**",
+    // DataForSEO section barrel — consumed via the dynamic import in
+    // client.ts (loadDataforseoSections) + property access, which knip
+    // can't trace
+    "src/server/lib/dataforseo/sections.ts",
+  ],
+  // badseo/ is the standalone broken-SEO fixture worker (own deps/config);
+  // it isn't part of the app's module graph.
+  "project": ["**/*.{js,mjs,ts,tsx}", "!src/routeTree.gen.ts", "!badseo/**"],
+  // Disable Drizzle plugin - it tries to load drizzle.config.ts which imports cloudflare:workers
+  "drizzle": false,
+  "ignoreDependencies": [
+    // Tailwindcss used via @tailwindcss/vite plugin
+    "tailwindcss",
+    "daisyui",
+    // `cloudflare:workers` is a Workers runtime module, not an npm package
+    "cloudflare",
+  ],
+}

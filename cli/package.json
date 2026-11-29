@@ -1,0 +1,34 @@
+{
+  "name": "@conquerorapp/cli",
+  "version": "0.1.0",
+  "description": "Conqueror SEO from the terminal. Run every Conqueror tool with an API key, for scripts, cron, n8n and agents that can't do OAuth MCP.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "conqueror": "bin/conqueror.mjs"
+  },
+  "files": [
+    "bin",
+    "lib.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "homepage": "https://conquerorapp.com/ai-agents/cli",
+  "keywords": [
+    "seo",
+    "cli",
+    "mcp",
+    "ai-agents",
+    "keyword-research",
+    "conqueror"
+  ]
+}

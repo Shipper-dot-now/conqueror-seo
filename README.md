@@ -1,0 +1,126 @@
+<p align="center">
+  <img src="public/logo.png" alt="Conqueror" width="96" height="96" />
+</p>
+
+<h1 align="center">Conqueror</h1>
+
+<p align="center">
+  Open-source SEO and AI search research toolkit, with an MCP server so your AI agent can use it.
+</p>
+
+<p align="center">
+  <a href="#quick-start-docker">Quick start</a> ·
+  <a href="#connect-your-ai-agent-mcp">MCP setup</a> ·
+  <a href="#self-hosting">Self-hosting</a> ·
+  <a href="https://conquerorapp.com">Hosted version</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+---
+
+Conqueror gives you keyword research, competitor and backlink data, rank tracking, site audits and AI search visibility in one app. Every feature is also exposed as an MCP tool and a REST endpoint, so Claude, Codex, Cursor or your own scripts can run the research for you.
+
+You bring your own keys: a [DataForSEO](https://dataforseo.com/) account for SEO data and, optionally, a Google OAuth client for Search Console and Analytics. Nothing else is required, and the open-source build sends no telemetry.
+
+## What's inside
+
+| Area               | What you get                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| Keyword research   | Ideas from seed keywords, volume, difficulty, CPC, intent, SERP analysis, saved keyword lists  |
+| Domains            | Domain overview, ranked keywords, top pages, SERP competitors, keyword suggestions             |
+| Backlinks          | Backlink profile, referring domains, anchors, new and lost links                               |
+| Rank tracking      | Scheduled rank checks per domain, location, language and device                                |
+| Site audit         | Crawl up to 10,000 pages, technical SEO issues, Lighthouse scores                              |
+| AI search          | Brand mentions and cited sources in AI answers, prompt explorer, citation gaps                 |
+| Local SEO          | Local business search, local SERPs, Google Business questions                                  |
+| Google data        | Search Console performance, URL inspection, Google Analytics 4 reports (your own OAuth client) |
+| Agents and scripts | MCP server at `/mcp`, REST API at `/api/v1`, API keys, a [CLI](cli/README.md)                  |
+| Teams              | Projects and workspaces; Cloudflare Access or built-in accounts                                |
+
+## Quick start (Docker)
+
+You need Docker and a DataForSEO API key ([how to get one](docs/DATAFORSEO_API_KEY.md)).
+
+```bash
+git clone https://github.com/Shipper-dot-now/conqueror-seo.git
+cd conqueror-seo
+cp .env.example .env
+# put your key in .env: DATAFORSEO_API_KEY=<base64 of login:password>
+docker compose up -d
+```
+
+Open [http://localhost:3001](http://localhost:3001). The first start builds the app inside the container, so give it a few minutes; `docker compose logs -f` shows progress.
+
+Docker runs in `local_noauth` mode: you are signed in as a local admin and there is no login screen. It listens on `127.0.0.1` only. Put your own auth in front before exposing it to a network. Details: [docs/SELF_HOSTING_DOCKER.md](docs/SELF_HOSTING_DOCKER.md).
+
+## Connect your AI agent (MCP)
+
+The MCP endpoint is `http://localhost:3001/mcp` (or `https://<your-host>/mcp`).
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http --scope user conqueror http://localhost:3001/mcp
+```
+
+**Cursor, Claude Desktop and other clients** that take a JSON config:
+
+```json
+{
+  "mcpServers": {
+    "conqueror": {
+      "url": "http://localhost:3001/mcp"
+    }
+  }
+}
+```
+
+**Scripts, cron and agents without OAuth:** create an API key in the app under **Developers**, then send it as `Authorization: Bearer cq_...` to `/mcp` or to the REST API at `/api/v1`. The [CLI](cli/README.md) wraps the same tools: `CONQUEROR_URL=http://localhost:3001 npx @conquerorapp/cli tools`.
+
+The app's **Developers** page shows ready-to-copy setup for each client, the full tool list and the REST endpoints. Behind Cloudflare Access, enable Managed OAuth first ([guide](docs/SELF_HOSTING_CLOUDFLARE_OPERATIONS.md#connect-the-mcp-server-through-cloudflare-access)).
+
+Research tools call DataForSEO, which bills the account whose key you configured. The server tells agents to ask before large batches of lookups.
+
+### For AI agents reading this
+
+- Endpoint: `POST /mcp` (streamable HTTP). Auth: none in `local_noauth`, Cloudflare Access OAuth in `cloudflare_access`, OAuth or a `cq_` API key in `hosted`. A `cq_` API key works in every mode.
+- Start with `whoami` and `list_projects`; most tools take a `projectId`.
+- Tools are research and reporting, plus a few writes (`create_project`, `save_keywords`, `run_site_audit`). None is destructive.
+- Site audits are asynchronous: `run_site_audit`, then poll `get_audit_status`, then read `get_audit_issues` and `get_audit_pages`.
+- Ready-made workflows (keyword research, clustering, competitor analysis, link prospecting) live in [`.agents/skills`](.agents/skills) and in [conqueror-skills](https://github.com/Shipper-dot-now/conqueror-skills).
+- Working on this codebase: read [AGENTS.md](AGENTS.md).
+
+## Self-hosting
+
+| Option                                                | Best for                                  |
+| ----------------------------------------------------- | ----------------------------------------- |
+| [Docker](docs/SELF_HOSTING_DOCKER.md)                 | One machine, a home server, a private VPS |
+| [Cloudflare Workers](docs/SELF_HOSTING_CLOUDFLARE.md) | Internet-facing, teams, free plan works   |
+| [Local development](docs/LOCAL_DEVELOPMENT.md)        | Working on the code                       |
+
+Optional add-ons:
+
+- [Google Search Console](docs/SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md) and [Google Analytics](docs/SELF_HOSTING_GOOGLE_ANALYTICS.md) with your own Google OAuth client.
+- [Postgres](docs/LOCAL_POSTGRES.md) instead of the default D1/SQLite.
+
+Configuration lives in [`.env.example`](.env.example).
+
+## Hosted version
+
+[Conqueror](https://conquerorapp.com) is the hosted version. The hosted version adds Autopilot, managed keys and integrations, so there is nothing to set up and no separate DataForSEO account to fund.
+
+## Tech stack
+
+TanStack Start (React) on Cloudflare Workers, D1 or Postgres through Drizzle, Better Auth, Cloudflare Workflows for audits and rank checks, and the Model Context Protocol SDK.
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the checks to run.
+
+## Credits: built on OpenSEO
+
+Conqueror started as a fork of [OpenSEO](https://github.com/every-app/open-seo) by Ben Senescu, an open-source SEO app released under the MIT License. Its foundation and many of the research and audit features come from OpenSEO, and we are grateful for it. Its original MIT copyright notice is kept in [NOTICE](NOTICE).
+
+## License
+
+Conqueror is licensed under the [GNU AGPL v3.0](LICENSE). The portions derived from OpenSEO remain under the MIT License; see [NOTICE](NOTICE). The CLI in [`cli/`](cli) is MIT.
