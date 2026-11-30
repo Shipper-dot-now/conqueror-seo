@@ -28,7 +28,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero-wow.png" />
-    <img src="docs/images/hero-wow.gif" alt="A real Claude answer recommends 8 AI visibility tools and cites 9 pages, none of them conquerorapp.com. An AI agent then uses Conqueror over MCP to find out why and writes the fixes, next to Google Search Console data for the same site." width="900" />
+    <img src="docs/images/hero-wow.gif" alt="Illustrative demo with a fictional brand. Before: ChatGPT, Claude and Perplexity recommend 6 competitors and the brand appears in 0 of 40 prompts, with 410 Google clicks a month. An AI agent runs Conqueror over MCP to find out why, then writes and ships the fixes. After: the brand is recommended first and appears in 22 of 40 prompts, and Google clicks grow to 1,940 a month." width="900" />
   </picture>
 </p>
 
