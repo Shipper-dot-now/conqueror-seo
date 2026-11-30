@@ -61,14 +61,12 @@ You bring your own keys: a [DataForSEO](https://dataforseo.com/) account for SEO
 You need Docker and a DataForSEO API key ([how to get one](docs/DATAFORSEO_API_KEY.md)).
 
 ```bash
-git clone https://github.com/Shipper-dot-now/conqueror-seo.git
-cd conqueror-seo
-cp .env.example .env
-# put your key in .env: DATAFORSEO_API_KEY=<base64 of login:password>
+git clone https://github.com/Shipper-dot-now/conqueror-seo.git && cd conqueror-seo
+echo "DATAFORSEO_API_KEY=$(printf '%s' 'LOGIN:PASSWORD' | base64 | tr -d '\n')" > .env
 docker compose up -d
 ```
 
-Open [http://localhost:3001](http://localhost:3001). The first start builds the app inside the container, so give it a few minutes; `docker compose logs -f` shows progress.
+Replace `LOGIN:PASSWORD` with your DataForSEO login and API password, then open [http://localhost:3001](http://localhost:3001). Compose pulls a prebuilt image (about 150 MB, amd64 and arm64), so the app is up in seconds and restarts in seconds. Every setting in `.env` is read at runtime: edit it and run `docker compose up -d` again.
 
 Docker runs in `local_noauth` mode: you are signed in as a local admin and there is no login screen. It listens on `127.0.0.1` only. Put your own auth in front before exposing it to a network. Details: [docs/SELF_HOSTING_DOCKER.md](docs/SELF_HOSTING_DOCKER.md).
 
@@ -116,6 +114,8 @@ Research tools call DataForSEO, which bills the account whose key you configured
 | [Docker](docs/SELF_HOSTING_DOCKER.md)                 | One machine, a home server, a private VPS |
 | [Cloudflare Workers](docs/SELF_HOSTING_CLOUDFLARE.md) | Internet-facing, teams, free plan works   |
 | [Local development](docs/LOCAL_DEVELOPMENT.md)        | Working on the code                       |
+
+The Docker image is published at `ghcr.io/shipper-dot-now/conqueror-seo`: `latest` follows `main`, release tags such as `0.1.0` stay fixed. To build it yourself, see the commented `build` block in [`compose.yaml`](compose.yaml).
 
 Optional add-ons:
 

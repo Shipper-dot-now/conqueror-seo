@@ -1,23 +1,31 @@
 services:
   conqueror:
-    image: ${CONQUEROR_IMAGE:-conqueror-seo:local}
-    build:
-      context: .
-      dockerfile: Dockerfile.selfhost
+    # Prebuilt multi-arch image (amd64 and arm64), published from this repo by
+    # .github/workflows/docker-image.yml. Pin a release tag (for example :0.1.0)
+    # instead of :latest to upgrade on your own schedule.
+    image: ${CONQUEROR_IMAGE:-ghcr.io/shipper-dot-now/conqueror-seo:latest}
+    # To build from source instead of pulling: uncomment `build`, set
+    # CONQUEROR_IMAGE=conqueror-seo:local in .env (so a pull never replaces your
+    # build), then run `docker compose up -d --build`.
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile.selfhost
     restart: unless-stopped
     environment:
-      # Required for local Docker self-hosting: exposes Compose env vars to cloudflare:workers bindings.
-      - CLOUDFLARE_INCLUDE_PROCESS_ENV=true
+      # All of these are read at runtime. After changing .env, run
+      # `docker compose up -d`: the container restarts in seconds, nothing is
+      # rebuilt.
       - PORT=${PORT:-3001}
-      - ALLOWED_HOST=${ALLOWED_HOST:-}
-      - AUTH_MODE=local_noauth
-      - DATAFORSEO_API_KEY=${DATAFORSEO_API_KEY}
+      - AUTH_MODE=${AUTH_MODE:-local_noauth}
+      - DATAFORSEO_API_KEY=${DATAFORSEO_API_KEY:-}
+      # Only for AUTH_MODE=cloudflare_access.
+      - TEAM_DOMAIN=${TEAM_DOMAIN:-}
+      - POLICY_AUD=${POLICY_AUD:-}
       # Optional: Google Search Console and Analytics. See
       # docs/SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-}
-      - VITE_SHOW_DEVTOOLS=false
     ports:
       - "127.0.0.1:${PORT:-3001}:${PORT:-3001}"
     volumes:

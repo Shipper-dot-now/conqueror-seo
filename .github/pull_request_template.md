@@ -8,6 +8,7 @@
 
 ## Checklist
 
+- [ ] I have signed the [Contributor License Agreement](https://github.com/Shipper-dot-now/conqueror-seo/blob/main/CLA.md) (the CLA bot asks on your first pull request)
 - [ ] `pnpm ci:check` passes
 - [ ] `pnpm test` passes, and new tests mock DataForSEO, Google and every other external API
 - [ ] Schema changes are in both dialects, with migrations from `pnpm db:generate`

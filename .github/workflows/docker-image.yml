@@ -1,0 +1,133 @@
+name: Docker image
+
+# Builds the self-host image (Dockerfile.selfhost) for linux/amd64 and
+# linux/arm64 and publishes it to GitHub Container Registry as
+# ghcr.io/<owner>/<repo>, derived from the repository, so a rename or transfer
+# needs no edit here.
+#
+# Tags:
+#   latest              newest build of the default branch
+#   1.2.3, 1.2          from git tags v1.2.3
+#   sha-<short sha>     every published build
+#
+# Pull requests build both architectures and smoke-test the amd64 image, but
+# never push.
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*.*.*"
+  pull_request:
+
+concurrency:
+  group: docker-image-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Image name
+        # GHCR names must be lowercase; github.repository keeps the owner's case.
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        env:
+          # Put description and license on the multi-arch index too, where
+          # the GHCR package page reads them.
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,format=short,prefix=sha-
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build amd64 image for the smoke test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.selfhost
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: conqueror-selfhost:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:3001:3001 conqueror-selfhost:smoke
+          started=$(date +%s)
+          until [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3001/)" = "200" ]; do
+            if [ $(( $(date +%s) - started )) -gt 120 ]; then
+              echo "No HTTP 200 within 120 s"; docker logs smoke; exit 1
+            fi
+            sleep 1
+          done
+          echo "First page served after $(( $(date +%s) - started )) s"
+          curl -sf -X POST http://127.0.0.1:3001/mcp \
+            -H 'content-type: application/json' \
+            -H 'accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | grep -q '"name":"whoami"'
+          echo "MCP tools/list OK"
+          docker restart smoke
+          started=$(date +%s)
+          until [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3001/)" = "200" ]; do
+            if [ $(( $(date +%s) - started )) -gt 60 ]; then
+              echo "No HTTP 200 within 60 s of a restart"; docker logs smoke; exit 1
+            fi
+            sleep 1
+          done
+          echo "Restart served after $(( $(date +%s) - started )) s"
+          docker image ls conqueror-selfhost:smoke
+
+      - name: Smoke test logs
+        if: failure()
+        run: docker logs smoke || true
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build multi-arch image (push on main and tags)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.selfhost
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
