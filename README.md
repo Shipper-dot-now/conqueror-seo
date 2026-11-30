@@ -2,7 +2,7 @@
   <img src="public/logo.png" alt="Conqueror" width="96" height="96" />
 </p>
 
-<h1 align="center">Conqueror: the open source alternative to Ahrefs, Semrush and Profound</h1>
+<h1 align="center">Conqueror: the open source alternative to Ahrefs, Semrush, Profound and Peec AI</h1>
 
 <p align="center">
   <strong>SEO and AI citations in one toolkit, built for AI agents.</strong>
@@ -27,8 +27,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero.png" />
-    <img src="docs/images/hero.gif" alt="An AI agent runs a Conqueror site audit of conquerorapp.com over MCP, then the results open in the Conqueror app" width="900" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero-wow.png" />
+    <img src="docs/images/hero-wow.gif" alt="A real Claude answer recommends 8 AI visibility tools and cites 9 pages, none of them conquerorapp.com. An AI agent then uses Conqueror over MCP to find out why and writes the fixes, next to Google Search Console data for the same site." width="900" />
   </picture>
 </p>
 
@@ -45,6 +45,15 @@ Conqueror does the 2 jobs search now needs. Rank on Google: keyword research, co
 Every feature is also an MCP tool, a REST endpoint and a CLI command, so Claude, Codex, Cursor or your own scripts can run the research for you.
 
 SEO data comes from a [DataForSEO](https://dataforseo.com/) account. Search Console and Analytics connect through a Google OAuth client, which is optional. Site audits crawl your site directly; only the optional Lighthouse scores use DataForSEO. Nothing else is required, and the open source build sends no telemetry.
+
+<h4 align="center">Watch an agent audit a site over MCP</h4>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero.png" />
+    <img src="docs/images/hero.gif" alt="An AI agent runs a Conqueror site audit of conquerorapp.com over MCP, then the results open in the Conqueror app" width="900" />
+  </picture>
+</p>
 
 ## What's inside
 
