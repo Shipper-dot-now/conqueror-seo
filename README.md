@@ -2,7 +2,7 @@
   <img src="public/logo.png" alt="Conqueror" width="96" height="96" />
 </p>
 
-<h1 align="center">Conqueror: the open source alternative to Ahrefs, Semrush, Profound and Peec AI</h1>
+<h1 align="center">Conqueror: open source Ahrefs+Semrush, Profound+Peec AI</h1>
 
 <p align="center">
   <strong>SEO and AI citations in one toolkit, built for AI agents.</strong>
