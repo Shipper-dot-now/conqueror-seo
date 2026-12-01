@@ -30,6 +30,8 @@
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero-wow.png" />
     <img src="docs/images/hero-wow.gif" alt="Illustrative demo with a fictional brand. Before: ChatGPT, Claude and Perplexity recommend 6 competitors and the brand appears in 0 of 40 prompts, with 410 Google clicks a month. An AI agent runs Conqueror over MCP to find out why, then writes and ships the fixes. After: the brand is recommended first and appears in 22 of 40 prompts, and Google clicks grow to 1,940 a month." width="900" />
   </picture>
+  <br />
+  <sub>Illustrative demo with a fictional brand.</sub>
 </p>
 
 <br />
@@ -42,7 +44,7 @@
 
 Conqueror does the 2 jobs search now needs. Rank on Google: keyword research, competitor and backlink data, rank tracking and site audits. Get cited by AI: see where ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews mention your brand, which sources they cite, and the prompts where they mention you but cite a competitor.
 
-Every feature is also an MCP tool, a REST endpoint and a CLI command, so Claude, Codex, Cursor or your own scripts can run the research for you.
+Every feature is also an MCP tool and a CLI command, and the core research is on a REST API too, so Claude, Codex, Cursor or your own scripts can run the research for you.
 
 SEO data comes from a [DataForSEO](https://dataforseo.com/) account. Search Console and Analytics connect through a Google OAuth client, which is optional. Site audits crawl your site directly; only the optional Lighthouse scores use DataForSEO. Nothing else is required, and the open source build sends no telemetry.
 
@@ -106,7 +108,7 @@ claude mcp add --transport http --scope user conqueror http://localhost:3001/mcp
 }
 ```
 
-**Scripts, cron and agents without OAuth:** create an API key in the app under **Developers**, then send it as `Authorization: Bearer cq_...` to `/mcp` or to the REST API at `/api/v1`. The [CLI](cli/README.md) wraps the same tools: `CONQUEROR_URL=http://localhost:3001 npx @conquerorapp/cli tools`.
+**Scripts, cron and agents without OAuth:** create an API key in the app under **Developers**, then send it as `Authorization: Bearer cq_...` to `/mcp` or to the REST API at `/api/v1`. The [CLI](cli/README.md) wraps the same tools: `CONQUEROR_URL=http://localhost:3001 CONQUEROR_API_KEY=cq_... npx @conquerorapp/cli tools`.
 
 The app's **Developers** page shows ready-to-copy setup for each client, the full tool list and the REST endpoints. Behind Cloudflare Access, enable Managed OAuth first ([guide](docs/SELF_HOSTING_CLOUDFLARE_OPERATIONS.md#connect-the-mcp-server-through-cloudflare-access)).
 

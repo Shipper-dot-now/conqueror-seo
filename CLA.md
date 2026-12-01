@@ -4,7 +4,7 @@ Version 1.0
 
 Thank you for contributing to Conqueror. This agreement is based on the Apache Software Foundation Individual Contributor License Agreement, the same base used by many open source projects that also run a hosted service. It makes clear what rights you give the project when you contribute. You keep the copyright in your contribution, and everything you contribute stays available to everyone under this repository's open source license.
 
-The project owner is **[LEGAL ENTITY NAME]**, referred to below as "the Conqueror project owner" (the Conqueror maintainers act on its behalf).
+The project owner is **CHGROUP - FZCO**, referred to below as "the Conqueror project owner" (the Conqueror maintainers act on its behalf).
 
 To sign, comment on your pull request with the sentence the CLA bot asks for. You sign once; the signature covers all your future contributions to this repository.
 

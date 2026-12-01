@@ -172,18 +172,6 @@ const toolCategories: ToolCategory[] = [
         description:
           "Prompts where AI answers mention the brand without citing your site.",
       },
-      {
-        name: "track_citation_baseline",
-        title: "Track citation baseline",
-        description:
-          "Record who was cited before a change, so the citation can be rechecked later.",
-      },
-      {
-        name: "list_citation_rechecks",
-        title: "List citation rechecks",
-        description:
-          "See where each tracked citation stands, including gained citations.",
-      },
     ],
   },
 ];

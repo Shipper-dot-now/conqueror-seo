@@ -41,7 +41,7 @@ describe("createDataforseoAccountClassifier", () => {
   );
 
   // An org's own DataForSEO account may not have Backlinks — it's a separate
-  // subscription there, unlike on our platform account.
+  // subscription there, unlike on a shared deployment-wide account.
   it.each([40204, 403])(
     "translates access status %s into the not-enabled code on an org's own key",
     (status) => {

@@ -23,7 +23,7 @@ export function getPublicOrigin(request: Request) {
   // hostname straight through as Host, with no x-forwarded-host at all
   // (verified against cloudflared 2026.8.2). Requiring both headers meant those
   // requests fell back to the raw origin and came out as http://, so anything
-  // built from this — a webhook URL handed to Stripe, an OAuth redirect — was
+  // built from this — a webhook URL, an OAuth redirect — was
   // rejected for not being https.
   //
   // Falling back to the request's own host trusts nothing new: url.origin below

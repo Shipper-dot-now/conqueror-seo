@@ -89,8 +89,8 @@ describe("choosing which workspace a session opens in", () => {
     const create = createOrganization();
 
     // Null leaves the session without an active workspace until they accept.
-    // Minting one here would leave every invitee with a second, unpaid
-    // workspace sitting behind the card wall in their switcher forever.
+    // Minting one here would leave every invitee with a second, empty
+    // workspace sitting in their switcher forever.
     await expect(
       resolveSessionActiveOrganization(USER_ID, create, NOW),
     ).resolves.toBeNull();
