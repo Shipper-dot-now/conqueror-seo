@@ -2,10 +2,10 @@
   <img src="public/logo.png" alt="Conqueror" width="96" height="96" />
 </p>
 
-<h1 align="center">Conqueror</h1>
+<h1 align="center">Conqueror: open source Ahrefs+Semrush, Profound+Peec AI</h1>
 
 <p align="center">
-  Open-source SEO and AI search research toolkit, with an MCP server so your AI agent can use it.
+  <strong>SEO and AI citations in one toolkit, built for AI agents.</strong>
 </p>
 
 <p align="center">
@@ -26,35 +26,49 @@
 <br />
 
 <p align="center">
-  <img src="docs/images/developers.png" alt="Conqueror Developers page: connect ChatGPT, Claude, Cursor, Codex and other agents over MCP" width="900" />
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero-wow.png" />
+    <img src="docs/images/hero-wow.gif" alt="Illustrative demo with a fictional brand. Before: ChatGPT, Claude and Perplexity recommend 6 competitors and the brand appears in 0 of 40 prompts, with 410 Google clicks a month. An AI agent runs Conqueror over MCP to find out why, then writes and ships the fixes. After: the brand is recommended first and appears in 22 of 40 prompts, and Google clicks grow to 1,940 a month." width="900" />
+  </picture>
 </p>
 
 <br />
 
 <p align="center">
-  Self-host it for free with your own keys, or use <a href="https://conquerorapp.com">hosted Conqueror</a> for Autopilot and zero setup.
+  Self-host it for free, or use <a href="https://conquerorapp.com">hosted Conqueror</a> for Autopilot and zero setup.
 </p>
 
 ---
 
-Conqueror gives you keyword research, competitor and backlink data, rank tracking, site audits and AI search visibility in one app. Every feature is also exposed as an MCP tool and a REST endpoint, so Claude, Codex, Cursor or your own scripts can run the research for you.
+Conqueror does the 2 jobs search now needs. Rank on Google: keyword research, competitor and backlink data, rank tracking and site audits. Get cited by AI: see where ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews mention your brand, which sources they cite, and the prompts where they mention you but cite a competitor.
 
-You bring your own keys: a [DataForSEO](https://dataforseo.com/) account for SEO data and, optionally, a Google OAuth client for Search Console and Analytics. Nothing else is required, and the open-source build sends no telemetry.
+Every feature is also an MCP tool, a REST endpoint and a CLI command, so Claude, Codex, Cursor or your own scripts can run the research for you.
+
+SEO data comes from a [DataForSEO](https://dataforseo.com/) account. Search Console and Analytics connect through a Google OAuth client, which is optional. Site audits crawl your site directly; only the optional Lighthouse scores use DataForSEO. Nothing else is required, and the open source build sends no telemetry.
+
+<h4 align="center">Watch an agent audit a site over MCP</h4>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero.png" />
+    <img src="docs/images/hero.gif" alt="An AI agent runs a Conqueror site audit of conquerorapp.com over MCP, then the results open in the Conqueror app" width="900" />
+  </picture>
+</p>
 
 ## What's inside
 
-| Area               | What you get                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| Keyword research   | Ideas from seed keywords, volume, difficulty, CPC, intent, SERP analysis, saved keyword lists |
-| Domains            | Domain overview, ranked keywords, top pages, SERP competitors, keyword suggestions            |
-| Backlinks          | Backlink profile, referring domains, anchors, new and lost links                              |
-| Rank tracking      | Scheduled rank checks per domain, location, language and device                               |
-| Site audit         | Crawl up to 10,000 pages, technical SEO issues, Lighthouse scores                             |
-| AI search          | Brand mentions and cited sources in AI answers, prompt explorer, citation gaps                |
-| Local SEO          | Local business search, local SERPs, Google Business questions (through MCP and the API)       |
-| Google data        | Search Console performance, URL inspection, GA4 reports through MCP (your own OAuth client)   |
-| Agents and scripts | MCP server at `/mcp`, REST API at `/api/v1`, API keys, a [CLI](cli/README.md)                 |
-| Teams              | Projects and workspaces; Cloudflare Access or built-in accounts                               |
+| Area               | What you get                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| Keyword research   | Ideas from seed keywords, volume, difficulty, CPC, intent, SERP analysis, saved keyword lists  |
+| Domains            | Domain overview, ranked keywords, top pages, SERP competitors, keyword suggestions             |
+| Backlinks          | Backlink profile, referring domains, anchors, new and lost links                               |
+| Rank tracking      | Scheduled rank checks per domain, location, language and device                                |
+| Site audit         | Crawl up to 10,000 pages, technical SEO issues, Lighthouse scores                              |
+| AI search          | Brand mentions and cited sources in AI answers, share of voice, prompt explorer, citation gaps |
+| Local SEO          | Local business search, local SERPs, Google Business questions (through MCP and the API)        |
+| Google data        | Search Console performance, URL inspection, GA4 reports through MCP (your own OAuth client)    |
+| Agents and scripts | MCP server at `/mcp`, REST API at `/api/v1`, API keys, a [CLI](cli/README.md)                  |
+| Teams              | Projects and workspaces; Cloudflare Access or built-in accounts                                |
 
 ## Quick start (Docker)
 
