@@ -207,7 +207,7 @@ html[data-theme="conqueror"]
 }
 
 /* Underline tabs: DaisyUI's tabs-border underlines the active tab with
-   currentColor; use the primary accent instead (PostHog-style). */
+   currentColor; use the primary accent instead. */
 .tabs-border > .tab.tab-active::before {
   --tab-border-color: var(--color-primary);
 }

@@ -11,12 +11,12 @@
 ```bash
 pnpm install
 cp .env.example .env.local
-# set DATAFORSEO_API_KEY in .env.local
+# in .env.local: set DATAFORSEO_API_KEY, and set AUTH_MODE=local_noauth
 pnpm run db:migrate:local
 pnpm dev
 ```
 
-Open `http://localhost:3001`. `AUTH_MODE=local_noauth` signs you in as a local admin (`admin@localhost`).
+Open `http://localhost:3001`. `AUTH_MODE=local_noauth` signs you in as a local admin (`admin@localhost`). Without it the app defaults to `cloudflare_access` and shows a "Missing Cloudflare Access configuration" error.
 
 The dev server runs the Worker in Miniflare through the Cloudflare Vite plugin, so D1, KV, R2 and Workflows all run locally under `.wrangler/state`.
 

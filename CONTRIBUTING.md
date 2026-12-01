@@ -2,6 +2,10 @@
 
 Thanks for helping. Bug reports, fixes, new research tools and docs improvements are all welcome.
 
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+New here? Issues labelled [`good first issue`](https://github.com/Shipper-dot-now/conqueror-seo/labels/good%20first%20issue) are small, well-scoped and a good way in.
+
 ## Getting set up
 
 Follow [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md). You need Node 22.18+, pnpm and, for real data, a DataForSEO key. The test suite runs without any keys.
@@ -21,7 +25,7 @@ pnpm test       # vitest
 
 ## Reporting bugs and security issues
 
-Open a [GitHub issue](https://github.com/Shipper-dot-now/conqueror-seo/issues) for bugs and feature requests. For a security problem, use GitHub's private vulnerability reporting on this repository instead of a public issue.
+Open a [GitHub issue](https://github.com/Shipper-dot-now/conqueror-seo/issues) for bugs and feature requests. For a security problem, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
 ## License of contributions
 

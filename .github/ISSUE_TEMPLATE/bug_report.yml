@@ -1,0 +1,90 @@
+name: Bug report
+description: Something in the open-source toolkit does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please remove API keys, OAuth secrets and private domains from anything you paste.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open keyword research
+        2. Search for "running shoes" in United States
+        3. See error ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: How do you run Conqueror?
+      options:
+        - Docker (compose.yaml)
+        - Cloudflare Workers
+        - Local development (pnpm dev)
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: auth-mode
+    attributes:
+      label: Auth mode
+      options:
+        - local_noauth
+        - cloudflare_access
+        - hosted
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - D1 / SQLite (default)
+        - Postgres
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Keyword research
+        - Domains and backlinks
+        - Rank tracking
+        - Site audit
+        - AI search
+        - Local SEO
+        - Google Search Console or Analytics
+        - MCP server, REST API or CLI
+        - Self-hosting or install
+        - Other
+
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      description: Output of `git rev-parse --short HEAD`, or the release tag.
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant output from `docker compose logs` or the browser console. Redact secrets.
+      render: shell

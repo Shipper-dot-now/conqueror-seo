@@ -10,7 +10,7 @@ type Props = {
    * values (not formatted strings) so Sheets parses them as numbers.
    */
   rows: CsvValue[][];
-  /** PostHog `source_feature` for the `data:export_sheets` event. */
+  /** Name of the table being exported, for example "keyword-research". */
   feature: string;
   disabled?: boolean;
   label?: string;
