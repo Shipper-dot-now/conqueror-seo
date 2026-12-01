@@ -65,7 +65,7 @@ export function instrumentMcpToolHandler<TArgs>(
         }
       }
       // Dashboard activation milestone: a successful call from an external
-      // MCP client (OAuth clientId; the Agent and the self-hosted transport are
+      // MCP client (OAuth clientId; the self-hosted transport is
       // first-party with clientId null). Awaited so the write stays inside
       // the request's DB scope; a per-isolate memo keeps this off the hot
       // path after the first call.

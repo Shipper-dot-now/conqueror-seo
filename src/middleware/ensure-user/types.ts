@@ -10,7 +10,7 @@ export type EnsuredUserContext = {
   userEmail: string;
   // True when the user's email is verified (hosted) or auth is delegated
   // (Cloudflare Access / local), where there is no unverified state. Used to
-  // gate paid onboarding spend behind verification.
+  // gate spend behind verification.
   emailVerified: boolean;
   organizationId: string;
   // The caller's role in `organizationId`, proven against the member table on

@@ -33,10 +33,11 @@ type DataforseoAccountClassifier = (
 /**
  * Maps DataForSEO account-level failures for a given API section to typed
  * errors: a depleted balance, or the section not being activated on the
- * account. Our platform account has every section, but an org's own
- * DataForSEO account may not — Backlinks is a separate subscription there.
- * So "not activated" is only classified on an org's own key; on the platform
- * key it stays an unrecognised failure, which is ours to investigate.
+ * account. A shared deployment-wide account is expected to have every
+ * section, but an org's own DataForSEO account may not — Backlinks is a
+ * separate subscription there. So "not activated" is only classified on an
+ * org's own key; on the shared key it stays an unrecognised failure, which the
+ * operator should investigate.
  */
 export function createDataforseoAccountClassifier(config: {
   pathPrefix: string;

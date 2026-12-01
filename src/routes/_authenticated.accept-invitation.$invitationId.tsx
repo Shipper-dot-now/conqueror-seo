@@ -14,11 +14,9 @@ import {
 /**
  * Where an invitation email lands.
  *
- * Under `_authenticated` rather than `_app` on purpose. The `_app` layout runs
- * the card wall and the onboarding redirect, and an invitee arriving here has
- * neither a subscription nor a completed onboarding — either gate would bounce
- * them away from the invitation they were just emailed, into a paywall for a
- * workspace they were never meant to pay for.
+ * Under `_authenticated` rather than `_app` on purpose. An invitee arriving
+ * here has no workspace of their own yet, so nothing in the `_app` layout
+ * should run before they accept the invitation they were just emailed.
  *
  * `_authenticated` still handles the parts that should apply: signed out sends
  * them to sign-in with a redirect back here, and an unverified address sends

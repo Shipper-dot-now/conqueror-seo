@@ -89,7 +89,7 @@ export function AuthenticatedAppLayout({
   ]);
 
   // Cmd/Ctrl+B toggles the nav, the convention in Codex, VS Code and Linear.
-  // Skipped while typing so it never fires mid-message in the Agent composer.
+  // Skipped while typing so it never fires mid-message in a text field.
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "b" && event.key !== "B") return;
@@ -148,7 +148,7 @@ export function AuthenticatedAppLayout({
           narrower box. What's left is the shell background continuing past the
           content panel's edge, holding the way back — a column of its own
           rather than a button floating over the panel, because every page puts
-          a heading (or, on the Agent route, the new-chat button) in exactly
+          a heading (or a primary action) in exactly
           that corner. The hidden side is `inert` at each end, so tabbing never
           reaches whichever control is faded out. */}
       <div

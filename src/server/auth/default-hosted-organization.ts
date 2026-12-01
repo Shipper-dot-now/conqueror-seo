@@ -110,8 +110,8 @@ export async function getOrCreateDefaultHostedOrganization(
  * personal workspace for someone who is only here because they were invited.
  *
  * Without this, accepting an invitation costs the invitee a second workspace
- * they never asked for — created moments earlier by their own sign-up, unpaid,
- * and waiting behind the card wall in their switcher forever.
+ * they never asked for — created moments earlier by their own sign-up and left
+ * empty in their switcher forever.
  *
  * Returning null leaves the session with no active workspace, which is the
  * honest state for someone who has not accepted yet. If they wander into the

@@ -1,7 +1,7 @@
 // A curated blocklist of the highest-volume disposable / throwaway email
-// providers. The free plan grants real credit spend off nothing but a verified
-// email, so the cheapest way to farm it is a temp-inbox service that can still
-// receive the verification link. Blocking the busiest of those raises the cost
+// providers. A new account can spend real SEO-data credits off nothing but a
+// verified email, so the cheapest way to farm it is a temp-inbox service that
+// can still receive the verification link. Blocking the busiest of those raises the cost
 // of mass signups without touching legitimate users.
 //
 // This is deliberately a small, zero-dependency list — it is not exhaustive.

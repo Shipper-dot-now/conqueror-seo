@@ -95,8 +95,7 @@ async function readJsonBody(
   return body as Record<string, unknown>;
 }
 
-// The tool handlers read auth from `extra`, exactly as on /mcp. Same shape as
-// the Agent's synthetic extra (samChatTools.ts).
+// The tool handlers read auth from `extra`, exactly as on /mcp.
 function toolExtraFor(context: McpToolAuthContext): ToolExtra {
   return {
     signal: new AbortController().signal,
