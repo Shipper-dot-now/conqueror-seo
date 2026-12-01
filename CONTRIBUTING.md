@@ -27,6 +27,12 @@ pnpm test       # vitest
 
 Open a [GitHub issue](https://github.com/Shipper-dot-now/conqueror-seo/issues) for bugs and feature requests. For a security problem, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
+## Contributor License Agreement
+
+Before we can merge your first pull request, you sign the [Contributor License Agreement](CLA.md) (CLA). It takes one comment: the CLA bot posts the sentence to copy on your pull request, and the "cla" check turns green once you have signed. You sign once, and it covers all your future contributions.
+
+The CLA is based on the Apache individual CLA, a common choice for open source projects that also run a hosted product. You keep the copyright in your work. You give the Conqueror project owner the right to use and relicense your contribution, including in the hosted version of Conqueror, which is how the hosted product and this repository can share code.
+
 ## License of contributions
 
-By contributing you agree that your contribution is licensed under the [GNU AGPL v3.0](LICENSE), the license of this repository.
+Contributions are published in this repository under the [GNU AGPL v3.0](LICENSE), the license of this repository, as set out in the [CLA](CLA.md).
