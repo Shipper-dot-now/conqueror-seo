@@ -1,0 +1,46 @@
+name: Release
+
+# Publishes the GitHub Release for a version tag (v1.2.3), with that version's
+# section of CHANGELOG.md as its notes, so every tag gets a Release. A tag that
+# already has a Release is left alone; one with no CHANGELOG section gets notes
+# generated from the merged pull requests instead.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG already has a release; leaving it as it is."
+            exit 0
+          fi
+          version="${TAG#v}"
+          # The lines under "## [<version>]", up to the next "## [" heading.
+          awk -v v="$version" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if grep -q '[^[:space:]]' notes.md; then
+            gh release create "$TAG" --verify-tag --title "Conqueror $version" --notes-file notes.md
+          else
+            gh release create "$TAG" --verify-tag --title "Conqueror $version" --generate-notes
+          fi
