@@ -4,9 +4,10 @@ Copyright (c) 2026 CHGROUP - FZCO
 Portions of this software are derived from OpenSEO
 (https://github.com/every-app/open-seo), which is distributed under the MIT
 License reproduced below. Those portions remain available under the MIT
-License. All other code in this repository is licensed under the GNU Affero
-General Public License v3.0 (see LICENSE), except where a subdirectory carries
-its own license (cli/ is MIT, see cli/package.json).
+License. All other code in this repository is licensed under the Functional
+Source License, Version 1.1, ALv2 Future License (FSL-1.1-ALv2, see LICENSE),
+except where a subdirectory carries its own license (cli/ is MIT, see
+cli/package.json).
 
 -------------------------------------------------------------------------------
 
