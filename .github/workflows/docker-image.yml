@@ -54,6 +54,12 @@ jobs:
           DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
         with:
           images: ${{ env.IMAGE }}
+          # GitHub reports FSL as "Other", so the license is set here rather
+          # than read from the repository.
+          labels: |
+            org.opencontainers.image.licenses=FSL-1.1-ALv2
+          annotations: |
+            org.opencontainers.image.licenses=FSL-1.1-ALv2
           flavor: |
             latest=false
           tags: |
