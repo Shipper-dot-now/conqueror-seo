@@ -114,6 +114,12 @@ The app's **Developers** page shows ready-to-copy setup for each client, the ful
 
 Research tools call DataForSEO, which bills the account whose key you configured. The server tells agents to ask before large batches of lookups.
 
+### Try it on Glama
+
+[![conqueror-seo MCP server](https://glama.ai/mcp/servers/Shipper-dot-now/conqueror-seo/badges/score.svg)](https://glama.ai/mcp/servers/Shipper-dot-now/conqueror-seo)
+
+Conqueror is listed on [Glama](https://glama.ai/mcp/servers/Shipper-dot-now/conqueror-seo). There you can browse its tools, check its quality score, and try the server online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing it.
+
 ### For AI agents reading this
 
 - Endpoint: `POST /mcp` (streamable HTTP). Auth: none in `local_noauth`, Cloudflare Access OAuth in `cloudflare_access`, OAuth or a `cq_` API key in `hosted`. A `cq_` API key works in every mode.
