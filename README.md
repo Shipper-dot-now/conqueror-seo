@@ -59,18 +59,18 @@ SEO data comes from a [DataForSEO](https://dataforseo.com/) account. Search Cons
 
 ## What's inside
 
-| Area               | What you get                                                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------------- |
-| Keyword research   | Ideas from seed keywords, volume, difficulty, CPC, intent, SERP analysis, saved keyword lists  |
-| Domains            | Domain overview, ranked keywords, top pages, SERP competitors, keyword suggestions             |
-| Backlinks          | Backlink profile, referring domains, anchors, new and lost links                               |
-| Rank tracking      | Scheduled rank checks per domain, location, language and device                                |
-| Site audit         | Crawl up to 10,000 pages, technical SEO issues, Lighthouse scores                              |
-| AI search          | Brand mentions and cited sources in AI answers, share of voice, prompt explorer, citation gaps |
-| Local SEO          | Local business search, local SERPs, Google Business questions (through MCP and the API)        |
-| Google data        | Search Console performance, URL inspection, GA4 reports through MCP (your own OAuth client)    |
-| Agents and scripts | MCP server at `/mcp`, REST API at `/api/v1`, API keys, a [CLI](cli/README.md)                  |
-| Teams              | Projects and workspaces; Cloudflare Access or built-in accounts                                |
+| Area               | What you get                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Keyword research   | Ideas from seed keywords, volume, difficulty, CPC, intent, SERP analysis, saved keyword lists                                           |
+| Domains            | Domain overview, ranked keywords, top pages, SERP competitors, keyword suggestions                                                      |
+| Backlinks          | Backlink profile, referring domains, anchors, new and lost links                                                                        |
+| Rank tracking      | Scheduled rank checks per domain, location, language and device                                                                         |
+| Site audit         | Crawl up to 10,000 pages, technical SEO issues, Lighthouse scores                                                                       |
+| AI search          | Brand mentions and cited sources in AI answers, share of voice, prompt explorer, citation gaps                                          |
+| Local SEO          | Local business search, local SERPs, Google Business questions (through MCP and the API)                                                 |
+| Google data        | Search Console performance (including Google AI Overviews and AI Mode), URL inspection, GA4 reports through MCP (your own OAuth client) |
+| Agents and scripts | MCP server at `/mcp`, REST API at `/api/v1`, API keys, a [CLI](cli/README.md)                                                           |
+| Teams              | Projects and workspaces; Cloudflare Access or built-in accounts                                                                         |
 
 ## Quick start (Docker)
 
@@ -137,7 +137,7 @@ Conqueror is listed on [Glama](https://glama.ai/mcp/servers/Shipper-dot-now/conq
 | [Cloudflare Workers](docs/SELF_HOSTING_CLOUDFLARE.md) | Internet-facing, teams, free plan works   |
 | [Local development](docs/LOCAL_DEVELOPMENT.md)        | Working on the code                       |
 
-The Docker image is published at `ghcr.io/shipper-dot-now/conqueror-seo`: `latest` follows `main`, release tags such as `0.1.0` stay fixed. To build it yourself, see the commented `build` block in [`compose.yaml`](compose.yaml).
+The Docker image is published at `ghcr.io/shipper-dot-now/conqueror-seo`: `latest` follows `main`, release tags such as `0.2.0` stay fixed. To build it yourself, see the commented `build` block in [`compose.yaml`](compose.yaml).
 
 Optional add-ons:
 

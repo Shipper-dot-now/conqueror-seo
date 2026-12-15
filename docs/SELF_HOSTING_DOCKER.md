@@ -43,7 +43,7 @@ None. The open-source build sends no usage data anywhere. Outbound requests are 
 ## Image tags
 
 - `latest`: the newest build of `main`.
-- `0.1.0`, `0.1`: releases, from git tags such as `v0.1.0`. Pin one in `.env` to upgrade on your own schedule, for example `CONQUEROR_IMAGE=ghcr.io/shipper-dot-now/conqueror-seo:0.1.0`.
+- `0.2.0`, `0.2`: releases, from git tags such as `v0.2.0`. Pin one in `.env` to upgrade on your own schedule, for example `CONQUEROR_IMAGE=ghcr.io/shipper-dot-now/conqueror-seo:0.2.0`.
 - `sha-<commit>`: every published build.
 
 ## Upgrading from a source build

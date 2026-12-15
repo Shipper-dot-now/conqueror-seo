@@ -1,7 +1,7 @@
 services:
   conqueror:
     # Prebuilt multi-arch image (amd64 and arm64), published from this repo by
-    # .github/workflows/docker-image.yml. Pin a release tag (for example :0.1.0)
+    # .github/workflows/docker-image.yml. Pin a release tag (for example :0.2.0)
     # instead of :latest to upgrade on your own schedule.
     image: ${CONQUEROR_IMAGE:-ghcr.io/shipper-dot-now/conqueror-seo:latest}
     # To build from source instead of pulling: uncomment `build`, set
