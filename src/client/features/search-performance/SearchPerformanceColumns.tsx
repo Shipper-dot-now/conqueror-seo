@@ -40,10 +40,12 @@ const rightAligned = {
 
 const dimensionHelper = createColumnHelper<DimensionRow>();
 
+/** Google AI data has no position, so its tables leave the column out. */
 export function buildDimensionColumns(
   keyLabel: string,
+  showPosition = true,
 ): ColumnDef<DimensionRow>[] {
-  return [
+  const columns: ColumnDef<DimensionRow>[] = [
     dimensionHelper.accessor("key", {
       enableSorting: false,
       header: () => keyLabel,
@@ -74,6 +76,10 @@ export function buildDimensionColumns(
       cell: ({ getValue }) => formatCtr(getValue()),
       meta: rightAligned,
     }),
+  ];
+  if (!showPosition) return columns;
+  return [
+    ...columns,
     dimensionHelper.accessor("position", {
       header: ({ column }) => (
         <SortableHeader column={column} label="Position" align="right" />

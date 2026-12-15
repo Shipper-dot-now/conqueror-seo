@@ -22,7 +22,27 @@ export const GSC_SEARCH_TYPES = [
   "news",
   "googleNews",
   "discover",
+  "webMultimodal",
 ] as const;
+
+/** "overall" is everything (Google's default); "generativeAi" is only the
+ *  appearances in Google's AI features: AI Overviews and AI Mode in Search,
+ *  and the AI features in Discover. */
+export const GSC_SCOPES = ["overall", "generativeAi"] as const;
+export type GscScope = (typeof GSC_SCOPES)[number];
+/** Google serves generative AI data only for these search types. */
+const GSC_GENERATIVE_AI_TYPES: readonly GscSearchType[] = [
+  "web",
+  "webMultimodal",
+  "discover",
+];
+/** Google's generative AI performance data starts here. */
+export const GSC_GENERATIVE_AI_DATA_START = "2026-05-18";
+/** Google has no query or search appearance breakdown for generative AI. */
+const GSC_GENERATIVE_AI_UNSUPPORTED_DIMENSIONS: readonly GscDimension[] = [
+  "query",
+  "searchAppearance",
+];
 export const GSC_DATE_RANGES = [
   "last_7_days",
   "last_28_days",
@@ -61,6 +81,7 @@ export type GscPerformanceInput = {
   rowLimit?: number;
   startRow?: number;
   type?: GscSearchType;
+  scope?: GscScope;
   dataState?: "all" | "final";
 };
 
@@ -134,6 +155,11 @@ export function resolveDateRange(
   };
 }
 
+/** Rows by query, except for Google AI data, which has no query breakdown. */
+function defaultDimensions(scope: GscScope | undefined): GscDimension[] {
+  return scope === "generativeAi" ? ["page"] : ["query"];
+}
+
 /** Build the GSC `searchAnalytics.query` body from validated tool input.
  *  Critically, flat `filters` are wrapped into `dimensionFilterGroups` — GSC
  *  silently ignores a top-level `filters` field. */
@@ -148,7 +174,7 @@ export function buildSearchAnalyticsRequest(
     dimensions:
       input.dimensions && input.dimensions.length > 0
         ? input.dimensions
-        : ["query"],
+        : defaultDimensions(input.scope),
     rowLimit: clamp(
       input.rowLimit ?? GSC_DEFAULT_ROW_LIMIT,
       1,
@@ -157,6 +183,9 @@ export function buildSearchAnalyticsRequest(
     type: input.type ?? "web",
     dataState: input.dataState ?? "all",
   };
+  if (input.scope === "generativeAi") {
+    request.scope = "generativeAi";
+  }
   if (input.startRow && input.startRow > 0) {
     request.startRow = input.startRow;
   }
@@ -166,4 +195,31 @@ export function buildSearchAnalyticsRequest(
     ];
   }
   return request;
+}
+
+/** Why Google would reject this generative AI request, or null when it is
+ *  fine (or not a generative AI request at all). Checked before calling
+ *  Google so the caller gets a clear reason instead of a 400. */
+export function generativeAiRequestError(
+  input: Pick<GscPerformanceInput, "scope" | "type" | "dimensions" | "filters">,
+): string | null {
+  if (input.scope !== "generativeAi") return null;
+  const type = input.type ?? "web";
+  if (!GSC_GENERATIVE_AI_TYPES.includes(type)) {
+    return `Google AI data is only available for the web, webMultimodal and discover search types, not ${type}.`;
+  }
+  const dimensions =
+    input.dimensions && input.dimensions.length > 0
+      ? input.dimensions
+      : defaultDimensions(input.scope);
+  const unsupported = [
+    ...dimensions,
+    ...(input.filters ?? []).map((filter) => filter.dimension),
+  ].find((dimension) =>
+    GSC_GENERATIVE_AI_UNSUPPORTED_DIMENSIONS.includes(dimension),
+  );
+  if (unsupported) {
+    return `Google doesn't break down Google AI data by ${unsupported}. Use page, country, device or date.`;
+  }
+  return null;
 }

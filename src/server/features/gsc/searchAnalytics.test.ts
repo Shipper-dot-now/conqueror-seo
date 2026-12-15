@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildSearchAnalyticsRequest,
+  generativeAiRequestError,
   resolveDateRange,
 } from "@/server/features/gsc/searchAnalytics";
 
@@ -129,5 +130,74 @@ describe("buildSearchAnalyticsRequest", () => {
       buildSearchAnalyticsRequest({ projectId: "p1", startRow: 1000 }, TODAY)
         .startRow,
     ).toBe(1000);
+  });
+});
+
+describe("Google AI scope", () => {
+  it("sends scope generativeAi and groups by page by default", () => {
+    const request = buildSearchAnalyticsRequest(
+      { projectId: "p1", scope: "generativeAi" },
+      TODAY,
+    );
+    expect(request.scope).toBe("generativeAi");
+    expect(request.dimensions).toEqual(["page"]);
+  });
+
+  it("leaves scope out for overall, Google's default", () => {
+    expect(
+      buildSearchAnalyticsRequest({ projectId: "p1" }, TODAY),
+    ).not.toHaveProperty("scope");
+    expect(
+      buildSearchAnalyticsRequest({ projectId: "p1", scope: "overall" }, TODAY),
+    ).not.toHaveProperty("scope");
+  });
+
+  it("accepts the dimensions and search types Google serves for AI", () => {
+    for (const type of ["web", "webMultimodal", "discover"] as const) {
+      expect(
+        generativeAiRequestError({
+          scope: "generativeAi",
+          type,
+          dimensions: ["page", "country", "device", "date"],
+        }),
+      ).toBeNull();
+    }
+    expect(generativeAiRequestError({ scope: "generativeAi" })).toBeNull();
+  });
+
+  it("rejects a query breakdown, by dimension or by filter", () => {
+    expect(
+      generativeAiRequestError({
+        scope: "generativeAi",
+        dimensions: ["query"],
+      }),
+    ).toMatch(/query/);
+    expect(
+      generativeAiRequestError({
+        scope: "generativeAi",
+        dimensions: ["page"],
+        filters: [
+          { dimension: "query", operator: "contains", expression: "seo" },
+        ],
+      }),
+    ).toMatch(/query/);
+    expect(
+      generativeAiRequestError({
+        scope: "generativeAi",
+        dimensions: ["searchAppearance"],
+      }),
+    ).toMatch(/searchAppearance/);
+  });
+
+  it("rejects search types Google has no AI data for", () => {
+    expect(
+      generativeAiRequestError({ scope: "generativeAi", type: "image" }),
+    ).toMatch(/image/);
+  });
+
+  it("never blocks an overall request", () => {
+    expect(
+      generativeAiRequestError({ dimensions: ["query"], type: "image" }),
+    ).toBeNull();
   });
 });

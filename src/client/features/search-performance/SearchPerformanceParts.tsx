@@ -59,24 +59,30 @@ function dimensionExportTable(
   dimension: SearchPerformanceTableDimension,
   rows: SearchPerformanceTableRow[],
   stamp: string,
+  googleAi: boolean,
 ): ExportTable {
   const isPage = dimension === "page";
+  const prefix = googleAi ? "google-ai" : "search-performance";
+  const headers = [
+    isPage ? "Page" : "Query",
+    "Clicks",
+    "Impressions",
+    "CTR (%)",
+  ];
   return {
-    filename: `search-performance-${isPage ? "pages" : "queries"}-${stamp}.csv`,
-    headers: [
-      isPage ? "Page" : "Query",
-      "Clicks",
-      "Impressions",
-      "CTR",
-      "Position",
-    ],
-    rows: rows.map((row) => [
-      row.key,
-      row.clicks,
-      row.impressions,
-      row.ctr,
-      row.position,
-    ]),
+    filename: `${prefix}-${isPage ? "pages" : "queries"}-${stamp}.csv`,
+    headers: googleAi ? headers : [...headers, "Position"],
+    rows: rows.map((row) => {
+      const values: CsvValue[] = [
+        row.key,
+        row.clicks,
+        row.impressions,
+        // A percentage with one decimal, as the table shows it. As a 0-1
+        // fraction the export rounding turned 4.1% into 0.04.
+        Math.round(row.ctr * 1000) / 10,
+      ];
+      return googleAi ? values : [...values, row.position];
+    }),
   };
 }
 
@@ -103,9 +109,10 @@ export function exportDimensionRows(
   rows: SearchPerformanceTableRow[],
   range: Report["range"],
   target: ExportTarget,
+  googleAi = false,
 ): void {
   const stamp = `${range.startDate}-to-${range.endDate}`;
-  runExport(dimensionExportTable(dimension, rows, stamp), target);
+  runExport(dimensionExportTable(dimension, rows, stamp, googleAi), target);
 }
 
 export function TabButton({
@@ -161,17 +168,22 @@ export function TotalsCards({
 }) {
   const { totals, prevTotals, range } = report;
   const deltaTitle = `vs ${range.prevStartDate} to ${range.prevEndDate}`;
+  // Google AI data has no position.
+  const googleAi = report.scope === "generativeAi";
   return (
     <div className="space-y-2">
       {/* A row of zeros with no explanation reads as "your site gets no
           traffic" rather than "Search Console has not reported yet". */}
       {totals.impressions === 0 && !filtered ? (
         <p className="text-sm text-base-content/60">
-          No Search Console data for this period yet — it trails by a few days,
-          and a newly connected property can take longer to appear.
+          {googleAi
+            ? "Your site hasn't shown up in Google's AI answers (AI Overviews or AI Mode) in this period. Google reports this data from May 18, 2026."
+            : "No Search Console data for this period yet — it trails by a few days, and a newly connected property can take longer to appear."}
         </p>
       ) : null}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div
+        className={`grid grid-cols-2 gap-3 ${googleAi ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}
+      >
         <TotalCard
           label="Clicks"
           value={formatCount(totals.clicks)}
@@ -190,12 +202,14 @@ export function TotalsCards({
           delta={percentDelta(totals.ctr, prevTotals.ctr)}
           deltaTitle={deltaTitle}
         />
-        <TotalCard
-          label="Avg position"
-          value={formatPosition(totals.position)}
-          delta={positionDelta(totals.position, prevTotals.position)}
-          deltaTitle={deltaTitle}
-        />
+        {googleAi ? null : (
+          <TotalCard
+            label="Avg position"
+            value={formatPosition(totals.position)}
+            delta={positionDelta(totals.position, prevTotals.position)}
+            deltaTitle={deltaTitle}
+          />
+        )}
       </div>
     </div>
   );
@@ -235,11 +249,16 @@ function TotalCard({
 export function DimensionTable({
   rows,
   keyLabel,
+  googleAi = false,
 }: {
   rows: SearchPerformanceTableRow[];
   keyLabel: string;
+  googleAi?: boolean;
 }) {
-  const columns = useMemo(() => buildDimensionColumns(keyLabel), [keyLabel]);
+  const columns = useMemo(
+    () => buildDimensionColumns(keyLabel, !googleAi),
+    [keyLabel, googleAi],
+  );
   const table = useAppTable({
     data: rows,
     columns,
@@ -253,7 +272,9 @@ export function DimensionTable({
       wrapperClassName="overflow-x-auto"
       empty={
         <p className="p-6 text-sm text-base-content/60">
-          No data for this period yet. Search Console data trails by a few days.
+          {googleAi
+            ? "No pages showed up in Google's AI answers in this period."
+            : "No data for this period yet. Search Console data trails by a few days."}
         </p>
       }
     />

@@ -14,11 +14,14 @@ import {
   sumSearchTotals,
   toDimensionRows,
 } from "@/server/features/gsc/searchPerformanceReport";
+import { AppError } from "@/server/lib/errors";
 import { requireProjectContext } from "@/serverFunctions/middleware";
 import {
   searchPerformanceInputSchema,
   searchPerformanceTableExportInputSchema,
   searchPerformanceTableInputSchema,
+  type SearchPerformanceScope,
+  type SearchPerformanceTableDimension,
 } from "@/types/schemas/search-performance";
 
 // query x page fan-out needs more rows to find the 5..20 band.
@@ -47,6 +50,19 @@ function buildGscFilters(data: { device?: string; country?: string }): {
       ]
     : deviceFilters;
   return { deviceFilters, filters };
+}
+
+/** Google AI data has pages but no queries; the page never asks for them. */
+function assertScopeSupportsDimension(
+  scope: SearchPerformanceScope,
+  dimension: SearchPerformanceTableDimension,
+): void {
+  if (scope === "generativeAi" && dimension === "query") {
+    throw new AppError(
+      "VALIDATION_ERROR",
+      "Google doesn't share search queries for its AI answers. Use the Pages view.",
+    );
+  }
 }
 
 /**
@@ -87,6 +103,9 @@ export const getSearchPerformanceReport = createServerFn({ method: "POST" })
     const prev = previousPeriod(startDate, endDate);
     const projectId = context.projectId;
     const { deviceFilters, filters } = buildGscFilters(data);
+    const scope = data.scope;
+    // Google AI data has no query breakdown, so there is no striking distance.
+    const isGoogleAi = scope === "generativeAi";
 
     try {
       const [current, previous, queryPages, countries] = await Promise.all([
@@ -97,6 +116,7 @@ export const getSearchPerformanceReport = createServerFn({ method: "POST" })
           dimensions: ["date"],
           filters,
           rowLimit: DAILY_ROW_LIMIT,
+          scope,
         }),
         GscService.getPerformance({
           projectId,
@@ -105,15 +125,18 @@ export const getSearchPerformanceReport = createServerFn({ method: "POST" })
           dimensions: ["date"],
           filters,
           rowLimit: DAILY_ROW_LIMIT,
+          scope,
         }),
-        GscService.getPerformance({
-          projectId,
-          startDate,
-          endDate,
-          dimensions: ["query", "page"],
-          filters,
-          rowLimit: STRIKING_DISTANCE_FETCH_LIMIT,
-        }),
+        isGoogleAi
+          ? Promise.resolve({ rows: [] })
+          : GscService.getPerformance({
+              projectId,
+              startDate,
+              endDate,
+              dimensions: ["query", "page"],
+              filters,
+              rowLimit: STRIKING_DISTANCE_FETCH_LIMIT,
+            }),
         GscService.getPerformance({
           projectId,
           startDate,
@@ -121,11 +144,13 @@ export const getSearchPerformanceReport = createServerFn({ method: "POST" })
           dimensions: ["country"],
           filters: deviceFilters,
           rowLimit: COUNTRY_ROW_LIMIT,
+          scope,
         }),
       ]);
 
       return {
         connected: true as const,
+        scope,
         range: {
           startDate,
           endDate,
@@ -159,6 +184,7 @@ export const getSearchPerformanceTable = createServerFn({ method: "POST" })
       dateRange: data.dateRange,
     });
     const { filters } = buildGscFilters(data);
+    assertScopeSupportsDimension(data.scope, data.dimension);
     const offset = (data.page - 1) * data.pageSize;
 
     try {
@@ -171,6 +197,7 @@ export const getSearchPerformanceTable = createServerFn({ method: "POST" })
         // One extra row tells us whether a further page exists.
         rowLimit: data.pageSize + 1,
         startRow: offset,
+        scope: data.scope,
       });
 
       const fetched = toDimensionRows(result.rows);
@@ -205,6 +232,7 @@ export const exportSearchPerformanceTable = createServerFn({ method: "POST" })
       dateRange: data.dateRange,
     });
     const { filters } = buildGscFilters(data);
+    assertScopeSupportsDimension(data.scope, data.dimension);
 
     const result = await GscService.getPerformance({
       projectId: context.projectId,
@@ -213,6 +241,7 @@ export const exportSearchPerformanceTable = createServerFn({ method: "POST" })
       dimensions: [data.dimension],
       filters,
       rowLimit: EXPORT_ROW_LIMIT,
+      scope: data.scope,
     });
 
     return {
