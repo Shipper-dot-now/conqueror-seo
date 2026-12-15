@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   keepPreviousData,
-  queryOptions,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
@@ -12,6 +11,16 @@ import { TableExportMenu } from "@/client/components/table/TableBulkActionBar";
 import { TablePagination } from "@/client/components/table/TablePagination";
 import { SearchConsoleConnectionCard } from "@/client/features/gsc/SearchConsoleConnectionCard";
 import { SearchPerformanceLoadingState } from "@/client/features/search-performance/SearchPerformanceLoadingState";
+import { ScopeSwitch } from "@/client/features/search-performance/SearchScopeSwitch";
+import {
+  ALL,
+  buildFilterInput,
+  DEVICE_OPTIONS,
+  isDateRange,
+  isDevice,
+  RANGE_OPTIONS,
+  tableQueryOptions,
+} from "@/client/features/search-performance/searchPerformanceFilterOptions";
 import {
   DimensionTable,
   exportDimensionRows,
@@ -23,126 +32,67 @@ import {
   type Tab,
 } from "@/client/features/search-performance/SearchPerformanceParts";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import { countryNameFromAlpha3 } from "@/shared/country-names";
 import {
   exportSearchPerformanceTable,
   getSearchPerformanceReport,
-  getSearchPerformanceTable,
 } from "@/serverFunctions/searchPerformance";
 import {
-  GSC_DEVICES,
   SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE,
   SEARCH_PERFORMANCE_PAGE_SIZES,
-  SEARCH_PERFORMANCE_RANGES,
   type SearchPerformanceDateRange,
   type SearchPerformanceDevice,
+  type SearchPerformanceScope,
   type SearchPerformanceTableDimension,
 } from "@/types/schemas/search-performance";
-
-const RANGE_LABELS: Record<SearchPerformanceDateRange, string> = {
-  last_7_days: "Last 7 days",
-  last_28_days: "Last 28 days",
-  last_3_months: "Last 3 months",
-};
-const RANGE_OPTIONS = SEARCH_PERFORMANCE_RANGES.map((value) => ({
-  value,
-  label: RANGE_LABELS[value],
-}));
-
-const DEVICE_LABELS: Record<SearchPerformanceDevice, string> = {
-  DESKTOP: "Desktop",
-  MOBILE: "Mobile",
-  TABLET: "Tablet",
-};
-const DEVICE_OPTIONS = GSC_DEVICES.map((value) => ({
-  value,
-  label: DEVICE_LABELS[value],
-}));
-
-// Sentinel for "no filter" in the selects; never sent to the server.
-const ALL = "ALL";
-
-function isDateRange(value: string): value is SearchPerformanceDateRange {
-  return SEARCH_PERFORMANCE_RANGES.some((option) => option === value);
-}
-
-function isDevice(value: string): value is SearchPerformanceDevice {
-  return GSC_DEVICES.some((option) => option === value);
-}
 
 function tabDimension(tab: Tab): SearchPerformanceTableDimension {
   return tab === "pages" ? "page" : "query";
 }
 
-type FilterInput = {
-  dateRange: SearchPerformanceDateRange;
-  device?: SearchPerformanceDevice;
-  country?: string;
-};
-
-// The server filter payload: drop device/country when set to the "ALL" sentinel.
-function buildFilterInput(
-  range: SearchPerformanceDateRange,
-  device: SearchPerformanceDevice | typeof ALL,
-  country: string,
-): FilterInput {
-  return {
-    dateRange: range,
-    ...(device === ALL ? {} : { device }),
-    ...(country === ALL ? {} : { country }),
-  };
-}
-
-// Single source for the paginated table query, shared by the live query and the
-// warm-on-connect prefetch so their key + fn can never drift apart.
-function tableQueryOptions(
-  projectId: string,
-  dimension: SearchPerformanceTableDimension,
-  page: number,
-  pageSize: number,
-  filterInput: FilterInput,
-) {
-  return queryOptions({
-    queryKey: [
-      "searchPerformanceTable",
-      projectId,
-      dimension,
-      page,
-      pageSize,
-      filterInput,
-    ],
-    queryFn: () =>
-      getSearchPerformanceTable({
-        data: { projectId, dimension, page, pageSize, ...filterInput },
-      }),
-  });
-}
-
-export function SearchPerformancePage({ projectId }: { projectId: string }) {
+export function SearchPerformancePage({
+  projectId,
+  initialScope = "overall",
+}: {
+  projectId: string;
+  /** "generativeAi" opens the Google AI view (the dashboard links to it). */
+  initialScope?: SearchPerformanceScope;
+}) {
   const queryClient = useQueryClient();
+  const [scope, setScope] = useState<SearchPerformanceScope>(initialScope);
+  // Google AI data has pages but no queries or positions.
+  const googleAi = scope === "generativeAi";
   const [range, setRange] =
     useState<SearchPerformanceDateRange>("last_28_days");
   const [device, setDevice] = useState<SearchPerformanceDevice | typeof ALL>(
     ALL,
   );
   const [country, setCountry] = useState<string>(ALL);
-  const [tab, setTab] = useState<Tab>("striking");
+  const [tab, setTab] = useState<Tab>(googleAi ? "pages" : "striking");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(
     SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE,
   );
+
+  const changeScope = (next: SearchPerformanceScope) => {
+    setScope(next);
+    // Google AI has only the Pages view, and its own country list.
+    setTab(next === "generativeAi" ? "pages" : "striking");
+    setCountry(ALL);
+  };
 
   // Any change to the query set (tab, filters, page size) restarts at page 1.
   useEffect(() => {
     setPage(1);
   }, [tab, range, device, country, pageSize]);
 
-  const filterInput = buildFilterInput(range, device, country);
+  const filterInput = buildFilterInput(range, device, country, scope);
   // Zero totals under a filter mean the slice is empty, not that Search Console
   // has yet to report — the two need different words.
   const isFiltered = device !== ALL || country !== ALL;
 
   const reportQuery = useQuery({
-    queryKey: ["searchPerformance", projectId, range, device, country],
+    queryKey: ["searchPerformance", projectId, range, device, country, scope],
     queryFn: () =>
       getSearchPerformanceReport({ data: { projectId, ...filterInput } }),
     placeholderData: keepPreviousData,
@@ -167,13 +117,21 @@ export function SearchPerformancePage({ projectId }: { projectId: string }) {
     void queryClient.prefetchQuery(
       tableQueryOptions(
         projectId,
-        "query",
+        scope === "generativeAi" ? "page" : "query",
         1,
         SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE,
-        buildFilterInput(range, device, country),
+        buildFilterInput(range, device, country, scope),
       ),
     );
-  }, [report?.connected, projectId, range, device, country, queryClient]);
+  }, [
+    report?.connected,
+    projectId,
+    range,
+    device,
+    country,
+    scope,
+    queryClient,
+  ]);
 
   const handleExport = async (target: ExportTarget) => {
     if (!report?.connected) return;
@@ -185,7 +143,7 @@ export function SearchPerformancePage({ projectId }: { projectId: string }) {
       const data = await exportSearchPerformanceTable({
         data: { projectId, dimension, ...filterInput },
       });
-      exportDimensionRows(dimension, data.rows, report.range, target);
+      exportDimensionRows(dimension, data.rows, report.range, target, googleAi);
     } catch (error) {
       toast.error(getStandardErrorMessage(error, "Export failed"));
     }
@@ -198,9 +156,15 @@ export function SearchPerformancePage({ projectId }: { projectId: string }) {
           <div>
             <h1 className="text-2xl font-semibold">Search Performance</h1>
             <p className="text-sm text-base-content/70">
-              See your site&apos;s clicks, impressions, CTR, and position from
-              Google Search Console.
+              {googleAi
+                ? "Clicks, impressions and CTR from Google's AI answers (AI Overviews and AI Mode), from Google Search Console. Google doesn't share the searches or positions for AI answers."
+                : "See your site's clicks, impressions, CTR, and position from Google Search Console."}
             </p>
+            {report?.connected ? (
+              <div className="mt-3">
+                <ScopeSwitch scope={scope} onChange={changeScope} />
+              </div>
+            ) : null}
           </div>
           {report?.connected ? (
             <Link
@@ -235,16 +199,20 @@ export function SearchPerformancePage({ projectId }: { projectId: string }) {
             <div className="overflow-hidden rounded-xl border border-base-300 bg-base-100">
               <div className="flex flex-col gap-3 border-b border-base-300 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
                 <div role="tablist" className="tabs tabs-border w-fit">
-                  <TabButton
-                    active={tab === "striking"}
-                    onClick={() => setTab("striking")}
-                    label={`Striking distance (${report.strikingDistance.length})`}
-                  />
-                  <TabButton
-                    active={tab === "queries"}
-                    onClick={() => setTab("queries")}
-                    label="Queries"
-                  />
+                  {googleAi ? null : (
+                    <>
+                      <TabButton
+                        active={tab === "striking"}
+                        onClick={() => setTab("striking")}
+                        label={`Striking distance (${report.strikingDistance.length})`}
+                      />
+                      <TabButton
+                        active={tab === "queries"}
+                        onClick={() => setTab("queries")}
+                        label="Queries"
+                      />
+                    </>
+                  )}
                   <TabButton
                     active={tab === "pages"}
                     onClick={() => setTab("pages")}
@@ -273,7 +241,7 @@ export function SearchPerformancePage({ projectId }: { projectId: string }) {
                     ))}
                   </select>
                   <select
-                    className="select select-bordered select-sm w-36"
+                    className="select select-bordered select-sm w-40"
                     value={country}
                     onChange={(event) => setCountry(event.target.value)}
                     aria-label="Country filter"
@@ -281,7 +249,7 @@ export function SearchPerformancePage({ projectId }: { projectId: string }) {
                     <option value={ALL}>All countries</option>
                     {report.countries.map((row) => (
                       <option key={row.key} value={row.key}>
-                        {row.key.toUpperCase()}
+                        {countryNameFromAlpha3(row.key)}
                       </option>
                     ))}
                   </select>
@@ -343,6 +311,7 @@ export function SearchPerformancePage({ projectId }: { projectId: string }) {
                     <DimensionTable
                       rows={tableRows}
                       keyLabel={tab === "queries" ? "Query" : "Page"}
+                      googleAi={googleAi}
                     />
                   </div>
                   <TablePagination

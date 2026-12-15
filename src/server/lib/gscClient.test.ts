@@ -107,6 +107,39 @@ describe("gscClient", () => {
     );
   });
 
+  it("sends scope and gives position-less Google AI rows a numeric 0", async () => {
+    mocks.fetch.mockResolvedValue(
+      jsonResponse({
+        rows: [
+          { keys: ["https://x/a"], clicks: 3, impressions: 90, ctr: 0.033 },
+        ],
+      }),
+    );
+    const { createGscClient } = await import("./gscClient");
+    const client = createGscClient({ userId: "u1" });
+
+    const rows = await client.querySearchAnalytics("https://x/", {
+      startDate: "2026-06-01",
+      endDate: "2026-06-28",
+      dimensions: ["page"],
+      scope: "generativeAi",
+    });
+
+    const body = mocks.fetch.mock.calls[0][1]?.body;
+    const payload =
+      typeof body === "string" ? (JSON.parse(body) as unknown) : null;
+    expect(payload).toMatchObject({ scope: "generativeAi" });
+    expect(rows).toEqual([
+      {
+        keys: ["https://x/a"],
+        clicks: 3,
+        impressions: 90,
+        ctr: 0.033,
+        position: 0,
+      },
+    ]);
+  });
+
   it("posts to the URL Inspection endpoint and returns the result", async () => {
     mocks.fetch.mockResolvedValue(
       jsonResponse({

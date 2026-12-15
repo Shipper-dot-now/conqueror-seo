@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { AnalyticsConnectionCard } from "@/client/features/ga4/AnalyticsConnectionCard";
 import { SearchConsoleConnectionCard } from "@/client/features/gsc/SearchConsoleConnectionCard";
 import { AUDIT_ISSUE_TYPES } from "@/shared/audit-issues";
+import { GoogleAiLine } from "@/client/features/dashboard/GoogleAiLine";
 
 import {
   formatCount,
@@ -113,6 +114,7 @@ export function GscCard({
           />
         </div>
       ) : null}
+      {report?.connected ? <GoogleAiLine projectId={projectId} /> : null}
     </CardShell>
   );
 }

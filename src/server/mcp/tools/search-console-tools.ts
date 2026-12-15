@@ -18,8 +18,11 @@ import {
   GSC_DEFAULT_ROW_LIMIT,
   GSC_DIMENSIONS,
   GSC_FILTER_OPERATORS,
+  GSC_GENERATIVE_AI_DATA_START,
   GSC_MAX_ROW_LIMIT,
+  GSC_SCOPES,
   GSC_SEARCH_TYPES,
+  generativeAiRequestError,
   type GscPerformanceInput,
 } from "@/server/features/gsc/searchAnalytics";
 import { GscApiError, GscTokenError } from "@/server/lib/gscClient";
@@ -32,7 +35,7 @@ type GscPerfRow = {
   clicks: number;
   impressions: number;
   ctr: number;
-  position: number;
+  position?: number;
 };
 
 const GSC_PERF_COLUMNS: McpTableColumn<GscPerfRow>[] = [
@@ -51,6 +54,15 @@ const GSC_PERF_COLUMNS: McpTableColumn<GscPerfRow>[] = [
     format: (value) => (typeof value === "number" ? value.toFixed(1) : "—"),
   },
 ];
+// Google AI data has no position, so its table leaves the column out.
+const GSC_AI_PERF_COLUMNS = GSC_PERF_COLUMNS.filter(
+  (column) => column.header !== "position",
+);
+// Said with the numbers, not only in the scope description: an agent that
+// had just read Google AI rows offered to find "which queries drive this AI
+// traffic", which Google never shares.
+const GOOGLE_AI_NO_QUERIES_NOTE =
+  "\nGoogle does not share the searches behind AI answers, so do not offer to find which queries drive this traffic. Offer pages, countries, devices or dates instead, or the regular search queries (scope 'overall') if they help, saying they are not the AI ones.";
 
 type ProjectAuthContext = {
   auth: { organizationId: string };
@@ -168,7 +180,15 @@ const perfInputSchema = {
   type: z
     .enum(GSC_SEARCH_TYPES)
     .optional()
-    .describe("Search type (default web)."),
+    .describe(
+      "Search type (default web). With scope generativeAi only web, webMultimodal and discover work.",
+    ),
+  scope: z
+    .enum(GSC_SCOPES)
+    .optional()
+    .describe(
+      `'overall' (default) is all search. 'generativeAi' is only Google's AI features: AI Overviews and AI Mode in Search (type web), and Discover's AI features (type discover). Use it for "how do I do in Google's AI answers / AI Overviews / AI Mode". Data starts ${GSC_GENERATIVE_AI_DATA_START}. No query or searchAppearance breakdown and no position: group by page, country, device or date (default page). Google only, not ChatGPT or other assistants.`,
+    ),
   dataState: z
     .enum(["all", "final"])
     .optional()
@@ -182,7 +202,7 @@ export const getSearchConsolePerformanceTool = {
   config: {
     title: "Get Google Search Console performance",
     description:
-      "Query the connected Search Console property's Search Analytics: clicks, impressions, CTR, and average position by query/page/country/device/date. First-party data — use it for what already ranks, near-ranking queries, and pages with real demand. ctr is a 0-1 fraction; position is a 1-based average; dates are Pacific Time; the last ~3 days may be incomplete. Read-only.",
+      "Query the connected Search Console property's Search Analytics: clicks, impressions, CTR, and average position by query/page/country/device/date. Set scope 'generativeAi' for performance in Google's AI Overviews and AI Mode only. First-party data — use it for what already ranks, near-ranking queries, and pages with real demand. ctr is a 0-1 fraction; position is a 1-based average; dates are Pacific Time; the last ~3 days may be incomplete. Read-only.",
     inputSchema: perfInputSchema,
     outputSchema: {
       ok: z.boolean(),
@@ -193,6 +213,7 @@ export const getSearchConsolePerformanceTool = {
       startDate: z.string().optional(),
       endDate: z.string().optional(),
       dimensions: z.array(z.string()).optional(),
+      scope: z.enum(GSC_SCOPES).optional(),
       rowCount: z.number().optional(),
       rows: z
         .array(
@@ -202,7 +223,7 @@ export const getSearchConsolePerformanceTool = {
               clicks: z.number(),
               impressions: z.number(),
               ctr: z.number(),
-              position: z.number(),
+              position: z.number().optional(),
             })
             .passthrough(),
         )
@@ -250,6 +271,10 @@ export const getSearchConsolePerformanceTool = {
       );
     }
 
+    const aiError = generativeAiRequestError(args);
+    if (aiError) return invalidRequest(meta, aiError);
+    const isGoogleAi = args.scope === "generativeAi";
+
     try {
       const result = await GscService.getPerformance(
         args satisfies GscPerformanceInput,
@@ -257,18 +282,23 @@ export const getSearchConsolePerformanceTool = {
       const dimensions = result.request.dimensions ?? ["query"];
       // rowLimit is clamped to the agent cap in buildSearchAnalyticsRequest, so
       // result.rows is already <= the cap — every count below reflects what we return.
-      const rows = result.rows;
+      // Google AI rows have no position; leave it out rather than report 0.
+      const rows: GscPerfRow[] = isGoogleAi
+        ? result.rows.map(({ position: _position, ...row }) => row)
+        : result.rows;
       const requestedLimit = result.request.rowLimit ?? GSC_DEFAULT_ROW_LIMIT;
       const hasMore = rows.length >= requestedLimit;
       const nextStartRow = (result.request.startRow ?? 0) + rows.length;
 
       const header =
-        `${result.siteUrl} · ${dimensions.join("+")} · ${result.request.startDate}→${result.request.endDate} · ` +
+        `${result.siteUrl}${isGoogleAi ? " · Google AI (AI Overviews, AI Mode)" : ""} · ${dimensions.join("+")} · ${result.request.startDate}→${result.request.endDate} · ` +
         `${rows.length} row${rows.length === 1 ? "" : "s"}${hasMore ? " (more available — paginate with startRow)" : ""}`;
       const text =
         rows.length > 0
-          ? `${header}\n${formatMcpTable(rows, GSC_PERF_COLUMNS)}`
-          : `${header}\nNo rows for this query/date range.`;
+          ? `${header}\n${formatMcpTable(rows, isGoogleAi ? GSC_AI_PERF_COLUMNS : GSC_PERF_COLUMNS)}${isGoogleAi ? GOOGLE_AI_NO_QUERIES_NOTE : ""}`
+          : isGoogleAi
+            ? `${header}\nNo Google AI appearances for this site in this range. Google reports this data from ${GSC_GENERATIVE_AI_DATA_START}, and a site that never showed in AI Overviews or AI Mode has no rows.`
+            : `${header}\nNo rows for this query/date range.`;
 
       return mcpResponse({
         text,
@@ -279,6 +309,7 @@ export const getSearchConsolePerformanceTool = {
           startDate: result.request.startDate,
           endDate: result.request.endDate,
           dimensions,
+          scope: isGoogleAi ? ("generativeAi" as const) : ("overall" as const),
           rowCount: rows.length,
           rows,
           hasMore,

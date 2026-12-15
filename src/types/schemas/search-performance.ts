@@ -12,6 +12,11 @@ export const SEARCH_PERFORMANCE_RANGES = [
 /** Device values exactly as the GSC `device` dimension returns/accepts them. */
 export const GSC_DEVICES = ["DESKTOP", "MOBILE", "TABLET"] as const;
 
+/** "overall" is all Google Search; "generativeAi" is only Google's AI
+ *  features (AI Overviews and AI Mode). Mirrors GSC_SCOPES on the server. */
+export const SEARCH_PERFORMANCE_SCOPES = ["overall", "generativeAi"] as const;
+export type SearchPerformanceScope = (typeof SEARCH_PERFORMANCE_SCOPES)[number];
+
 export type SearchPerformanceDateRange =
   (typeof SEARCH_PERFORMANCE_RANGES)[number];
 export type SearchPerformanceDevice = (typeof GSC_DEVICES)[number];
@@ -21,6 +26,7 @@ export type SearchPerformanceDevice = (typeof GSC_DEVICES)[number];
 const searchPerformanceFilterShape = {
   projectId: z.string().min(1),
   dateRange: z.enum(SEARCH_PERFORMANCE_RANGES).default("last_28_days"),
+  scope: z.enum(SEARCH_PERFORMANCE_SCOPES).default("overall"),
   device: z.enum(GSC_DEVICES).optional(),
   // ISO-3166-1 alpha-3, the code GSC returns in `country` dimension keys.
   country: z
@@ -29,6 +35,12 @@ const searchPerformanceFilterShape = {
     .transform((value) => value.toLowerCase())
     .optional(),
 };
+
+/** Page URL options. ?gscScope=ai opens the Google AI view, which the
+ *  dashboard card links to. */
+export const searchPerformanceSearchSchema = z.object({
+  gscScope: z.enum(["ai"]).optional().catch(undefined),
+});
 
 export const searchPerformanceInputSchema = z.object(
   searchPerformanceFilterShape,

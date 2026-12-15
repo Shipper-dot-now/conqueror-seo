@@ -58,6 +58,9 @@ export type GscSearchAnalyticsRequest = {
   rowLimit?: number;
   startRow?: number;
   type?: string;
+  /** "generativeAi" limits results to Google's AI features (AI Overviews,
+   *  AI Mode, Discover's AI). Omitted means Google's default, "overall". */
+  scope?: string;
   dataState?: string;
   aggregationType?: string;
 };
@@ -180,7 +183,12 @@ export function createGscClient(opts: {
         `${GSC_API_BASE}/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
         { method: "POST", body },
       );
-      return data.rows ?? [];
+      // Generative AI rows carry no position; 0 keeps the row shape numeric,
+      // and callers that request that scope never show position.
+      return (data.rows ?? []).map((row) => ({
+        ...row,
+        position: row.position ?? 0,
+      }));
     },
 
     /** URL Inspection API `urlInspection.index.inspect`. This lives on a
