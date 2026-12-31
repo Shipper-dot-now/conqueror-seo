@@ -149,7 +149,42 @@ const canonicalConflict: Fixture = {
     ),
 };
 
+// robots.txt keeps AI answer crawlers out of a page everyone else can read --
+const answerCrawlerBlocked: Fixture = {
+  path: "/index/answer-crawler-blocked",
+  category: CAT,
+  name: "AI answer crawlers blocked",
+  summary: "robots.txt shuts two AI search crawlers out of this page only.",
+  lesson:
+    "Nothing in the page gives this away. The rule lives in robots.txt, so a page can rank on Google and still be missing from AI answers.",
+  expectedIssues: ["answer-crawler-blocked"],
+  handler: () =>
+    htmlResponse(
+      renderPage({
+        fixture: answerCrawlerBlocked,
+        title: "A page some AI crawlers cannot read",
+        metaDescription:
+          "This page is healthy, but robots.txt tells the crawlers behind two AI answer engines to stay out of it.",
+        bodyHtml: article({
+          h1: "Good page, closed door",
+          lede: "The page is fine. Two AI search crawlers are just not allowed in.",
+          sections: [
+            {
+              h2: "How this happens",
+              body: "Someone copies a list of AI bots into robots.txt to keep content out of model training, and the list includes the crawlers that fetch pages for live answers too. The two jobs use different crawler names. Blocking the training ones is a normal choice. Blocking the answer ones takes the page out of the running for a citation.",
+            },
+            {
+              h2: "Why it stays hidden",
+              body: "Rankings hold up, the page loads, and no error shows up anywhere. The only sign is that AI answers quote other sites. An audit has to test the robots.txt rules once per crawler name, because the wildcard group can say yes while a named group says no.",
+            },
+          ],
+        }),
+      }),
+    ),
+};
+
 export const indexabilityFixtures: Fixture[] = [
+  answerCrawlerBlocked,
   noindexMeta,
   noindexHeader,
   canonicalized,

@@ -171,6 +171,9 @@ export async function crawlPage(
         ? await sha256Hex(analysis.bodyText)
         : null,
       isHtml: true,
+      textLength: analysis.bodyText.length,
+      scriptCount: analysis.scriptCount,
+      hasSignInField: analysis.hasSignInField,
       imagesTotal: analysis.images.length,
       // Only a truly absent alt attribute counts: alt="" is the correct
       // markup for decorative images.
@@ -270,6 +273,9 @@ function emptyPageResult(input: {
     wordCount: 0,
     contentHash: null,
     isHtml: false,
+    textLength: 0,
+    scriptCount: 0,
+    hasSignInField: false,
     imagesTotal: 0,
     imagesMissingAlt: 0,
     images: [],

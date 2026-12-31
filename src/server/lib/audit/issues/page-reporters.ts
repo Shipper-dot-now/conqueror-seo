@@ -29,6 +29,11 @@ const TITLE_MIN_CHARS = 10;
 const META_DESCRIPTION_MAX_CHARS = 160;
 const META_DESCRIPTION_MIN_CHARS = 70;
 const THIN_CONTENT_WORDS = 150;
+const EMPTY_HTML_WORDS = 60;
+// Japanese, Chinese and Thai don't put spaces between words, so a full page can
+// count as a few "words". Real text is longer than this in any language.
+const EMPTY_HTML_CHARS = 400;
+const EMPTY_HTML_MIN_SCRIPTS = 3;
 const SLOW_RESPONSE_MS = 1500;
 const DEEP_PAGE_DEPTH = 5;
 
@@ -37,6 +42,20 @@ function hasHeadingLevelSkip(headingOrder: number[]): boolean {
     if (headingOrder[i] > headingOrder[i - 1] + 1) return true;
   }
   return false;
+}
+
+/**
+ * The page is drawn by JavaScript: almost no text in the HTML, but plenty of
+ * scripts. Same word and script limits as the seo-audit-fix skill. Login and
+ * sign-up pages need few words, so they don't count, unless it's the homepage.
+ */
+function isEmptyBeforeScripts(page: CrawledPageResult): boolean {
+  return (
+    page.wordCount < EMPTY_HTML_WORDS &&
+    page.textLength < EMPTY_HTML_CHARS &&
+    page.scriptCount >= EMPTY_HTML_MIN_SCRIPTS &&
+    (!page.hasSignInField || new URL(page.url).pathname === "/")
+  );
 }
 
 export function runPageReporters(page: CrawledPageResult): DetectedIssue[] {
@@ -132,7 +151,14 @@ export function runPageReporters(page: CrawledPageResult): DetectedIssue[] {
   }
 
   // Content quality
-  if (page.isIndexable && page.wordCount < THIN_CONTENT_WORDS) {
+  // One or the other: "expand or noindex this thin page" is the wrong advice
+  // for a page whose content exists but is invisible to plain-HTML crawlers.
+  if (page.isIndexable && isEmptyBeforeScripts(page)) {
+    report("empty-html", {
+      wordCount: page.wordCount,
+      scriptCount: page.scriptCount,
+    });
+  } else if (page.isIndexable && page.wordCount < THIN_CONTENT_WORDS) {
     report("thin-content", { wordCount: page.wordCount });
   }
   if (page.imagesMissingAlt > 0) {

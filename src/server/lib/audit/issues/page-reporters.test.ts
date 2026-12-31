@@ -41,6 +41,9 @@ function makePage(overrides: Partial<CrawledPageResult>): CrawledPageResult {
     wordCount: 500,
     contentHash: "abc123",
     isHtml: true,
+    textLength: 3000,
+    scriptCount: 0,
+    hasSignInField: false,
     imagesTotal: 0,
     imagesMissingAlt: 0,
     images: [],
@@ -179,6 +182,52 @@ describe("runPageReporters", () => {
         makePage({ wordCount: 50, isIndexable: false, robotsMeta: "noindex" }),
       ),
     ).not.toContain("thin-content");
+  });
+
+  it("reports a script-drawn page as empty-html, not thin content", () => {
+    const shell = issueTypes(
+      makePage({ wordCount: 12, textLength: 70, scriptCount: 4 }),
+    );
+    expect(shell).toContain("empty-html");
+    expect(shell).not.toContain("thin-content");
+
+    // Few scripts: the page really is short.
+    const short = issueTypes(makePage({ wordCount: 12, scriptCount: 2 }));
+    expect(short).toContain("thin-content");
+    expect(short).not.toContain("empty-html");
+
+    // Scripts alone are fine when the text is in the HTML.
+    const rendered = issueTypes(makePage({ wordCount: 500, scriptCount: 40 }));
+    expect(rendered).not.toContain("empty-html");
+
+    // Languages without spaces: one "word", but a page full of text.
+    const japanese = issueTypes(
+      makePage({ wordCount: 1, textLength: 1200, scriptCount: 4 }),
+    );
+    expect(japanese).not.toContain("empty-html");
+  });
+
+  it("leaves login pages and noindexed pages out of empty-html", () => {
+    const login = {
+      wordCount: 12,
+      textLength: 70,
+      scriptCount: 4,
+      hasSignInField: true,
+    };
+    expect(issueTypes(makePage(login))).not.toContain("empty-html");
+    expect(
+      issueTypes(makePage({ ...login, url: "https://example.com/" })),
+    ).toContain("empty-html");
+    expect(
+      issueTypes(
+        makePage({
+          wordCount: 12,
+          textLength: 70,
+          scriptCount: 4,
+          isIndexable: false,
+        }),
+      ),
+    ).not.toContain("empty-html");
   });
 
   it("flags slow responses and deep pages", () => {
