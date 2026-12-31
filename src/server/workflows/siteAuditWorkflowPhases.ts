@@ -1,13 +1,21 @@
 import type { WorkflowStep } from "cloudflare:workers";
 import type { CustomerContext } from "@/server/lib/customer-context";
-import { discoverUrls, parseRobotsTxt } from "@/server/lib/audit/discovery";
+import {
+  discoverUrls,
+  parseRobotsTxt,
+  type RobotsResult,
+} from "@/server/lib/audit/discovery";
 import {
   fetchAndStoreLighthouseResult,
   selectLighthouseSample,
 } from "@/server/lib/audit/lighthouse";
-import { getOrigin } from "@/server/lib/audit/url-utils";
+import { getOrigin, normalizeUrl } from "@/server/lib/audit/url-utils";
 import { AuditRepository } from "@/server/features/audit/repositories/AuditRepository";
 import { AuditProgressKV } from "@/server/lib/audit/progress-kv";
+import {
+  findBlockedCrawlers,
+  findEmptyCrawl,
+} from "@/server/lib/audit/issues/crawler-access";
 import { runMultipageChecks } from "@/server/lib/audit/issues/multipage";
 import type { AuditConfig } from "@/server/lib/audit/types";
 import {
@@ -97,6 +105,7 @@ export async function runAuditPhases(
     startUrl,
     config,
     crawl,
+    robots,
   });
 }
 
@@ -247,8 +256,9 @@ async function finalizeAudit(args: {
   startUrl: string;
   config: AuditConfig;
   crawl: CrawlPhaseResult;
+  robots: RobotsResult;
 }) {
-  const { step, auditId, workflowInstanceId, startUrl, crawl } = args;
+  const { step, auditId, workflowInstanceId, startUrl, crawl, robots } = args;
 
   await pgStep(step, "multipage-checks", undefined, async () => {
     await AuditRepository.updateAuditProgress(auditId, workflowInstanceId, {
@@ -273,6 +283,12 @@ async function finalizeAudit(args: {
       startUrl,
       crawlCompleted: crawl.completed,
     });
+    const access = {
+      robots,
+      startUrl: normalizeUrl(startUrl) ?? startUrl,
+      pages: crawl.pages,
+    };
+    issues.push(...findEmptyCrawl(access), ...findBlockedCrawlers(access));
     await AuditRepository.insertIssues(auditId, issues);
     return { issueCount: issues.length };
   });

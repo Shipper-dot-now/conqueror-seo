@@ -63,6 +63,14 @@ export function analyzeHtml(
   const bodyText = bodyClone.text().replace(/\s+/g, " ").trim();
   const wordCount = bodyText ? bodyText.split(/\s+/).length : 0;
 
+  // JSON-LD and other data blocks are not scripts that could render content.
+  const scriptCount = $("script").filter((_, el) => {
+    const type = $(el).attr("type")?.trim().toLowerCase();
+    return !type || type === "module" || type.includes("javascript");
+  }).length;
+  const hasSignInField =
+    $('input[type="password" i], input[type="email" i]').length > 0;
+
   const images: Array<{ src: string | null; alt: string | null }> = [];
   $("img").each((_, el) => {
     images.push({
@@ -124,6 +132,8 @@ export function analyzeHtml(
     headingOrder,
     wordCount,
     bodyText,
+    scriptCount,
+    hasSignInField,
     images,
     links,
     hasStructuredData,

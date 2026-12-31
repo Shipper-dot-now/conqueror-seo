@@ -17,7 +17,8 @@ const xmlParser = new XMLParser({
 });
 
 export interface RobotsResult {
-  isAllowed: (url: string) => boolean;
+  /** Without a user agent, answers for the "*" group. */
+  isAllowed: (url: string, userAgent?: string) => boolean;
   sitemapUrls: string[];
 }
 
@@ -52,7 +53,13 @@ export function parseRobotsTxt(
 
   const robots = robotsParser(`${origin}/robots.txt`, text);
   return {
-    isAllowed: (url: string) => robots.isAllowed(url) ?? true,
+    // robots-parser has no opinion on other hosts, but the crawl treats
+    // www/non-www and http -> https as one site. Ask about the same path on the
+    // host robots.txt was read for, or its rules are skipped after a redirect.
+    isAllowed: (url: string, userAgent?: string) => {
+      const { pathname, search } = new URL(url);
+      return robots.isAllowed(origin + pathname + search, userAgent) ?? true;
+    },
     sitemapUrls: robots.getSitemaps(),
   };
 }

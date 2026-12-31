@@ -2,6 +2,18 @@
 
 Notable changes to Conqueror, newest first. Versions follow [semantic versioning](https://semver.org/). Each version's section here becomes its GitHub Release notes when its tag is pushed (`.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Added
+
+- Site audit: "Almost no text before scripts run" (critical). Pages drawn by JavaScript look close to blank to most AI crawlers. They used to be reported as thin content, with advice to expand or noindex them.
+- Site audit: "robots.txt blocks search or AI answer crawlers" (warning). Checks 8 crawlers by name, including OAI-SearchBot, Claude-SearchBot and PerplexityBot. Training crawlers like GPTBot are not counted.
+
+### Fixed
+
+- An audit that reads no pages (robots.txt shuts it out, the start URL redirects to another site, or the server doesn't answer) now reports "The audit could not read any page" instead of leaving the dashboard at "your site looks healthy".
+- robots.txt rules now apply when the site redirects between www and non-www or from http to https. They were skipped before.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added

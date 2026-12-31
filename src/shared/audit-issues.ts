@@ -24,6 +24,22 @@ export const AUDIT_ISSUE_TYPES = {
     howToFix:
       'If you own this site, allowlist the "Conqueror-Audit" user agent in your WAF/bot-protection settings (on Cloudflare: a WAF custom rule that skips bot protection when the user agent contains "Conqueror-Audit"; on some free tiers you may need to relax bot protection). Then re-run the audit.',
   },
+  "no-pages-read": {
+    severity: "critical",
+    title: "The audit could not read any page",
+    explanation:
+      "The crawl ended without reading a single page, so an otherwise empty report does not mean the site is healthy. The usual causes are a robots.txt rule that shuts crawlers out, a start URL that redirects to a different site, or a server that did not answer.",
+    howToFix:
+      'Look at the reason in the details. robots: if the site should be public, remove the Disallow rule in the "User-agent: *" group. redirect: run the audit on the address it redirects to. unreachable: check that the site loads, then run the audit again.',
+  },
+  "empty-html": {
+    severity: "critical",
+    title: "Almost no text before scripts run",
+    explanation:
+      "The HTML your server sends has almost no text in it; the content only appears after JavaScript runs in a browser. Google can run scripts, but most AI crawlers (ChatGPT, Claude, Perplexity) read the raw HTML, so to them this page is close to blank and there is little to quote or cite.",
+    howToFix:
+      "Send the main content in the first HTML response: server-render or pre-render the page, or put the key text (heading, what it is, who it is for, price) in the HTML and let scripts enhance it. Do not add filler text or noindex the page: the content is there, crawlers just can't see it. To check, use View Source, not Inspect.",
+  },
   "server-error": {
     severity: "critical",
     title: "Server error (5xx)",
@@ -127,6 +143,14 @@ export const AUDIT_ISSUE_TYPES = {
       "The page declares different canonical URLs in its HTML <link rel=canonical> and its HTTP Link header. When signals conflict, search engines ignore both and choose their own canonical.",
     howToFix:
       "Pick one canonical URL and declare it in exactly one place (HTML head is the most common); remove or align the other declaration.",
+  },
+  "answer-crawler-blocked": {
+    severity: "warning",
+    title: "robots.txt blocks search or AI answer crawlers",
+    explanation:
+      "robots.txt tells one or more crawlers that feed search results and AI answers to stay out of this page. A page those crawlers can't read is unlikely to be quoted or cited by them, however good it is. Crawlers that collect training data (GPTBot, ClaudeBot) are not counted here: blocking those is a normal choice.",
+    howToFix:
+      "If this is not on purpose, remove the Disallow rule that matches the listed crawlers, or add a group that allows them. If it is on purpose, leave it: someone may have decided this, so ask before changing it.",
   },
   "thin-content": {
     severity: "warning",

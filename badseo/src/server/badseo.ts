@@ -67,8 +67,13 @@ export function robotsResponse(request: Request): Response {
   const origin = requestOrigin(request, url);
   return new Response(
     `# badseo.dev is broken on purpose, but it lets crawlers in.
+# One page shuts out two AI answer crawlers, to test that an audit notices.
 User-agent: *
 Allow: /
+
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+Disallow: /index/answer-crawler-blocked
 
 Sitemap: ${origin}/sitemap.xml
 `,

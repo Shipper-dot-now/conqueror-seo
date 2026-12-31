@@ -16,11 +16,16 @@ import { crawlPage } from "../../src/server/workflows/site-audit-workflow-helper
 import {
   discoverUrls,
   parseRobotsTxt,
+  type RobotsResult,
 } from "../../src/server/lib/audit/discovery";
 import {
   normalizeUrl,
   isSameOrigin,
 } from "../../src/server/lib/audit/url-utils";
+import {
+  findBlockedCrawlers,
+  findEmptyCrawl,
+} from "../../src/server/lib/audit/issues/crawler-access";
 import { runPageReporters } from "../../src/server/lib/audit/issues/page-reporters";
 import {
   findDuplicates,
@@ -68,6 +73,7 @@ async function crawl(origin: string): Promise<{
   pages: CrawledPageResult[];
   links: CrawlLink[];
   completed: boolean;
+  robots: RobotsResult;
 }> {
   const { urls: sitemapUrls, robotsText } = await discoverUrls(
     origin,
@@ -146,7 +152,7 @@ async function crawl(origin: string): Promise<{
   }
 
   const completed = linkQueue.length === 0 && sitemapQueue.length === 0;
-  return { pages, links, completed };
+  return { pages, links, completed, robots };
 }
 
 /** In-memory equivalents of the two D1-backed multipage checks. */
@@ -243,7 +249,7 @@ async function main() {
   await warmup();
   const origin = new URL(BASE).origin;
   const startUrl = normalizeUrl(`${origin}/`) ?? `${origin}/`;
-  const { pages, links, completed } = await crawl(origin);
+  const { pages, links, completed, robots } = await crawl(origin);
 
   if (process.env.DEBUG_DEPTH) {
     for (const p of pages) {
@@ -260,6 +266,8 @@ async function main() {
   detected.push(...findDuplicates(slim));
   detected.push(...findRedirectChainsAndLoops(slim));
   detected.push(...findBrokenInternalLinks(pages, links));
+  detected.push(...findEmptyCrawl({ robots, startUrl, pages }));
+  detected.push(...findBlockedCrawlers({ robots, startUrl, pages }));
   if (completed) detected.push(...findOrphanPages(pages, links, startUrl));
 
   const byUrl = new Map<string, Set<IssueId>>();
@@ -398,7 +406,11 @@ async function main() {
 
   // Coverage: every audit issue type should be exercised by at least one page.
   const exercised = new Set(allFixtures.flatMap((f) => f.expectedIssues));
-  const allTypes = Object.keys(AUDIT_ISSUE_TYPES) as IssueId[];
+  // "no-pages-read" is about the whole crawl, so no page here can trigger it;
+  // crawler-access.test.ts covers it.
+  const allTypes = (Object.keys(AUDIT_ISSUE_TYPES) as IssueId[]).filter(
+    (id) => id !== "no-pages-read",
+  );
   const uncovered = allTypes.filter((id) => !exercised.has(id));
   console.log(
     c.dim(

@@ -73,6 +73,8 @@ export interface PageAnalysis {
   // Content
   wordCount: number;
   bodyText: string;
+  scriptCount: number;
+  hasSignInField: boolean;
 
   // Images
   images: Array<{ src: string | null; alt: string | null }>;
@@ -139,6 +141,12 @@ export interface CrawledPageResult {
    * checked; a PDF must not). Transient — not persisted.
    */
   isHtml: boolean;
+  /** Characters of visible text. Transient, not persisted. */
+  textLength: number;
+  /** Executable script tags in the HTML. Transient, not persisted. */
+  scriptCount: number;
+  /** An email or password input: login pages need few words. Transient. */
+  hasSignInField: boolean;
   imagesTotal: number;
   imagesMissingAlt: number;
   images: Array<{ src: string | null; alt: string | null }>;

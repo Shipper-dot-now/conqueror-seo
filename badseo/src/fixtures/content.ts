@@ -1,5 +1,5 @@
 import type { Fixture } from "./types";
-import { htmlResponse, renderPage } from "../lib";
+import { htmlResponse, renderDocument, renderPage } from "../lib";
 import { article } from "./helpers";
 
 const CAT = "Content quality";
@@ -229,8 +229,35 @@ const dupMetaB: Fixture = {
     ),
 };
 
+// The content only exists after JavaScript runs. No panel or chrome: its words
+// would put text in the HTML, which is the thing being tested.
+const emptyHtml: Fixture = {
+  path: "/content/empty-html",
+  category: CAT,
+  name: "Empty before scripts run",
+  summary: "The text on this page is drawn by JavaScript.",
+  lesson:
+    "Google can run scripts, but most AI crawlers read the raw HTML. To them this page is close to blank, so there is nothing to quote.",
+  expectedIssues: ["empty-html"],
+  handler: () =>
+    htmlResponse(
+      renderDocument({
+        title: "A page drawn entirely by JavaScript",
+        metaDescription:
+          "This page looks complete in a browser, but the HTML the server sends has almost no text in it.",
+        bodyHtml: `<h1>Drawn by JavaScript</h1>
+<a href="/">Home</a>
+<div id="app"></div>
+<script>window.__copy = "This paragraph does not exist until a browser runs the scripts on this page.";</script>
+<script>window.__draw = () => { document.getElementById("app").textContent = window.__copy; };</script>
+<script>window.__draw();</script>`,
+      }),
+    ),
+};
+
 export const contentFixtures: Fixture[] = [
   thinContent,
+  emptyHtml,
   imagesMissingAlt,
   duplicateContent,
   dupTitleA,
